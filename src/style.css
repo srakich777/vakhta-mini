@@ -48,3 +48,8 @@
 .welcome-fresh strong{color:var(--accent)}
 .avatar.brand-avatar.logo-loaded.logo-light{background:#fff}
 @media(max-width:350px){.welcome-stats small{font-size:10px}.welcome-stats strong{font-size:22px}}
+
+/* v0.8.3: matching live rig on the hero. */
+.hero .rig-art-live{opacity:.83;right:9px;top:9px;height:80%;width:35%;pointer-events:none}
+@media(max-width:420px){.hero .rig-art-live{width:31%;right:4px;opacity:.72}}
+@media(max-width:350px){.hero .rig-art-live{opacity:.55}}
