@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHmac,webcrypto} from 'node:crypto';
-import worker,{authenticate,sketchRegister,estimateUnique} from './worker.mjs';
+import worker,{authenticate,sketchRegister,estimateUnique,reportDate,makeReport} from './worker.mjs';
 if(!globalThis.crypto)globalThis.crypto=webcrypto;
 const token='123456:TEST_TOKEN_NOT_REAL',now=Math.floor(Date.now()/1000);
 function signed(id,date=now){
@@ -42,4 +42,18 @@ test('register uses first 12 bits and remaining leading zeros',()=>{
 test('merged sketches deduplicate registers',()=>{
  const first=[{bucket:1,rank:2},{bucket:2,rank:1}],second=[{bucket:1,rank:4},{bucket:3,rank:1}];
  assert.equal(estimateUnique([...first,...second]),3);
+});
+
+test('daily report uses previous Moscow calendar day',()=>{
+ assert.equal(reportDate(Date.parse('2026-12-07T06:00:00Z')),'2026-12-06');
+ assert.equal(reportDate(Date.parse('2026-12-31T21:00:00Z')),'2026-12-31');
+});
+test('report test endpoint is owner-only',async()=>{
+ const r=new Request('https://example.com/report-test',{method:'POST',headers:{Origin:'https://srakich777.github.io','Content-Type':'application/json'},body:JSON.stringify({initData:signed(456)})});
+ assert.equal((await worker.fetch(r,env)).status,403);
+});
+test('report correctly separates period and lifetime metrics',async()=>{
+ const db={prepare(){return {bind(){return {};}}},async batch(){return [{results:[{kind:'open',n:10},{kind:'apply',n:3}]},{results:[{bucket:12,rank:3}]},{results:[{n:2}]},{results:[{company:'Test',n:5}]}];}};
+ const msg=await makeReport(db,'2026-12-06');
+ assert.match(msg,/06.12.2026/);assert.match(msg,/Запусков: 10/);assert.match(msg,/Просмотров вакансий: 0/);assert.match(msg,/Переходов к отклику: 3/);assert.match(msg,/Test/);
 });

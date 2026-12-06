@@ -68,14 +68,62 @@ async function stats(db,today,days=30){
  const aggregate={open:0,view:0,apply:0};for(const row of events.results)if(Object.hasOwn(aggregate,row.kind))aggregate[row.kind]=row.n;
  return {total:total.results[0].n,activeToday:active.results[0].n,newUsers:newUsers.results[0],clicks:clicks.results[0].n,found:found.results[0].n,history:history.results,today,days,aggregate,aggregateHistory:series.results,metricHistory:{open:series.results,view:metricSeries.results.filter(r=>r.kind==='view').map(({day,n})=>({day,n})),apply:metricSeries.results.filter(r=>r.kind==='apply').map(({day,n})=>({day,n})),unique:dailyUnique},employers:employers.results,unique:{period:estimateUnique(uniqueRange.results),today:estimateUnique(uniqueToday.results),all:estimateUnique(uniqueAll.results)}};
 }
-export default {async fetch(req,env){
+// Owner-only reports. No subscriber IDs or credentials added to D1.
+const REPORT_CRON='0 6 * * *';
+export function reportDate(time=Date.now()){return ago(new Date(time+3*3600000).toISOString().slice(0,10),1);}
+export async function makeReport(db,date,test=false){
+ const [events,sketch,found,top]=await db.batch([
+ q(db,'SELECT kind,n FROM aggregate_daily WHERE day=?',date),
+ q(db,'SELECT bucket,rank FROM aggregate_unique WHERE day=?',date),
+ q(db,'SELECT count(*) AS n FROM users WHERE found=1'),
+ q(db,"SELECT company,n FROM aggregate_employer WHERE day=? AND kind='view' ORDER BY n DESC,company LIMIT 3",date)
+ ]);
+ const counts={open:0,view:0,apply:0};for(const r of events.results)if(Object.hasOwn(counts,r.kind))counts[r.kind]=r.n;
+ return [test?'🧪 Вахта · тестовый отчёт':'📊 Вахта · ежедневный отчёт',
+ 'За '+date.split('-').reverse().join('.')+' (МСК)','',
+ 'Уникальных аккаунтов: ≈ '+estimateUnique(sketch.results),
+ 'Запусков: '+counts.open,'Просмотров вакансий: '+counts.view,'Переходов к отклику: '+counts.apply,
+ 'Нашли практику (всего, самоотчёт): '+found.results[0].n,
+ ...(top.results.length?['','Популярные работодатели:',...top.results.map((r,i)=>(i+1)+'. '+r.company+' — '+r.n)]:[]),
+ '', 'Уникальные аккаунты — приблизительная оценка.'].join('\n');
+}
+async function sendReport(env,date,test=false,send=fetch){
+ if(!env.DB||!env.BOT_TOKEN||!/^\d+$/.test(String(env.ADMIN_ID||'').trim()))throw Error('report_not_configured');
+ const message=await makeReport(env.DB,date,test);
+ const db=env.DB,reportKey=(test?'test:':'daily:')+(test?day():date);
+ await db.prepare('CREATE TABLE IF NOT EXISTS report_delivery (report_key TEXT PRIMARY KEY, status TEXT NOT NULL, created_at INTEGER NOT NULL)').run();
+ // Atomic reservation prevents concurrent deliveries and repeated test taps.
+ const claim=await q(db,"INSERT OR IGNORE INTO report_delivery(report_key,status,created_at) VALUES(?,'sending',?)",reportKey,Date.now()).run();
+ if(claim.meta.changes!==1)return {ok:true,duplicate:true};
+ let response,payload;
+ try{
+  response=await send('https://api.telegram.org/bot'+env.BOT_TOKEN+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:String(env.ADMIN_ID).trim(),text:message}),signal:AbortSignal.timeout(10000),redirect:'error'});
+  payload=await response.json();
+ }catch{
+  // Ambiguous delivery: do not automatically resend and risk duplicate messages.
+  await q(db,"UPDATE report_delivery SET status='unknown' WHERE report_key=?",reportKey).run();
+  throw Error('telegram_delivery_unknown');
+ }
+ if(!response.ok||payload?.ok!==true){
+  // Explicit Telegram rejection permits a later retry; never log token or body.
+  if(payload?.ok===false)await q(db,'DELETE FROM report_delivery WHERE report_key=?',reportKey).run();
+  else await q(db,"UPDATE report_delivery SET status='unknown' WHERE report_key=?",reportKey).run();
+  throw Error('telegram_rejected');
+ }
+ await q(db,"UPDATE report_delivery SET status='sent' WHERE report_key=?",reportKey).run();
+ return {ok:true,duplicate:false};
+}
+export default {async scheduled(event,env){
+ if(event.cron!==REPORT_CRON)return;
+ await sendReport(env,reportDate(event.scheduledTime));
+},async fetch(req,env){
  if(req.headers.get('Origin')!==ORIGIN)return reply({error:'origin'},403);
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers});
  if(req.method!=='POST')return reply({error:'method'},405);
  if(!env.DB||!env.BOT_TOKEN||!env.ADMIN_ID||!env.ANALYTICS_KEY)return reply({error:'not_configured'},503);
  const route=new URL(req.url).pathname;
  try{
-  if(!['/session','/consent','/click','/found','/stats','/event'].includes(route))return reply({error:'not_found'},404);
+  if(!['/session','/consent','/click','/found','/stats','/event','/report-test'].includes(route))return reply({error:'not_found'},404);
   if(Number(req.headers.get('Content-Length')||0)>20000)return reply({error:'size'},413);
   const raw=await req.text();if(raw.length>20000)return reply({error:'size'},413);
   let body;try{body=JSON.parse(raw);}catch{return reply({error:'json'},400);}
@@ -83,6 +131,10 @@ export default {async fetch(req,env){
   if(!telegramId)return reply({error:'unauthorized'},401);
   const admin=telegramId===String(env.ADMIN_ID).trim();
   if(route==='/stats')return admin?reply(await stats(env.DB,day(),body.days===7?7:30)):reply({error:'forbidden'},403);
+  if(route==='/report-test'){
+   if(!admin)return reply({error:'forbidden'},403);
+   try{return reply(await sendReport(env,day(),true));}catch{return reply({error:'report_failed'},502);}
+  }
   // Aggregate events: authenticate transiently, but never store a user identifier in these tables.
   if(route==='/event'){
    const kind=body.kind,company=typeof body.company==='string'?body.company.trim():'';
