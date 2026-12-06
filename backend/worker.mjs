@@ -194,7 +194,7 @@ async function deliverVacancies(env,admin){
   }catch{await q(db,"UPDATE notify_outbox SET status='unknown' WHERE id=?",row.id).run();continue;}
   if(res.ok&&payload?.ok===true){await q(db,'DELETE FROM notify_outbox WHERE id=?',row.id).run();continue;}
   const err=Number(payload?.error_code||res.status);
-  if(payload?.ok===false&&[400,403].includes(err)&&row.chat_id!==admin){await db.batch([q(db,'DELETE FROM notify_subscribers WHERE chat_id=?',row.chat_id),q(db,'DELETE FROM notify_outbox WHERE chat_id=?',row.chat_id)]);continue;}
+  if(payload?.ok===false&&(err===403||(err===400&&/chat not found/i.test(String(payload?.description||''))))&&row.chat_id!==admin){await db.batch([q(db,'DELETE FROM notify_subscribers WHERE chat_id=?',row.chat_id),q(db,'DELETE FROM notify_outbox WHERE chat_id=?',row.chat_id)]);continue;}
   if(payload?.ok===false&&(err===429||err>=500)&&row.attempts<2){const delay=Math.max(900000,Math.min(86400000,Number(payload?.parameters?.retry_after||0)*1000||0));await q(db,"UPDATE notify_outbox SET status='pending',next_at=? WHERE id=?",Date.now()+delay,row.id).run();}
   else await q(db,"UPDATE notify_outbox SET status='failed' WHERE id=?",row.id).run();
  }
