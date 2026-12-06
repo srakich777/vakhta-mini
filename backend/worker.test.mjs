@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHmac,webcrypto} from 'node:crypto';
-import worker,{authenticate} from './worker.mjs';
+import worker,{authenticate,sketchRegister,estimateUnique} from './worker.mjs';
 if(!globalThis.crypto)globalThis.crypto=webcrypto;
 const token='123456:TEST_TOKEN_NOT_REAL',now=Math.floor(Date.now()/1000);
 function signed(id,date=now){
@@ -29,3 +29,17 @@ test('unauthenticated stats rejected',async()=>assert.equal((await worker.fetch(
 test('ordinary authenticated user cannot read stats',async()=>assert.equal((await worker.fetch(req(signed(456)),env)).status,403));
 test('foreign origin rejected',async()=>assert.equal((await worker.fetch(req(signed(123),'https://example.org'),env)).status,403));
 test('missing configuration rejected',async()=>assert.equal((await worker.fetch(req(signed(123)),{})).status,503));
+
+test('unique sketch ignores repeated accounts',()=>{
+ const rows=Array.from({length:100},()=>({bucket:123,rank:3}));
+ assert.equal(estimateUnique(rows),1);
+ assert.equal(estimateUnique([]),0);
+});
+test('register uses first 12 bits and remaining leading zeros',()=>{
+ const hash=new Uint8Array(32);hash[0]=0xab;hash[1]=0xc4;
+ assert.deepEqual(sketchRegister(hash),{bucket:0xabc,rank:2});
+});
+test('merged sketches deduplicate registers',()=>{
+ const first=[{bucket:1,rank:2},{bucket:2,rank:1}],second=[{bucket:1,rank:4},{bucket:3,rank:1}];
+ assert.equal(estimateUnique([...first,...second]),3);
+});
