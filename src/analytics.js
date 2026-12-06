@@ -40,35 +40,50 @@ function privacy(){
  });box.append(found);
  }
 }
-async function showStats(days=30){
+let statsDays=7,statsMetric='open';
+function drawChart(container,series,today,days){
+ container.replaceChildren();
+ const map=new Map(series.map(x=>[x.day,Number(x.n)||0]));
+ const values=Array.from({length:days},(_,i)=>{const day=new Date(Date.parse(today+'T00:00:00Z')-(days-1-i)*86400000).toISOString().slice(0,10);return {day,n:map.get(day)||0};});
+ const max=Math.max(1,...values.map(x=>x.n));
+ const plot=el('div','analytics-plot');plot.style.setProperty('--bars',days);
+ for(const {day,n} of values){
+ const bar=el('div','analytics-bar');bar.title=day+': '+n;bar.setAttribute('aria-label',day+': '+n);
+ const track=el('div','analytics-bar-track'),fill=el('i');fill.style.height=(100*n/max)+'%';track.append(fill);
+ bar.append(el('span','analytics-bar-number',n),track);plot.append(bar);
+ }
+ const axis=el('div','analytics-axis');axis.append(el('span','',values[0].day.slice(8)+'.'+values[0].day.slice(5,7)),el('span','',values.at(-1).day.slice(8)+'.'+values.at(-1).day.slice(5,7)));
+ container.append(plot,axis);
+}
+async function showStats(days=statsDays){
  if(!session?.admin)return;
+ statsDays=days===30?30:7;days=statsDays;
  const box=sheet('Статистика Вахты');box.append(el('p','analytics-status','Загрузка…'));
  try{
  const data=await api('/stats',{days});if(!dialog.open||!box.isConnected)return;
  box.querySelector('.analytics-status').remove();
- const aggregate=!!data.aggregate&&!!data.unique;
- box.append(el('p','',aggregate?'Общая статистика за выбранный период. Уникальные аккаунты — приблизительная оценка без сохранения ID; добровольный учёт и отметки о практике показаны отдельно. Даты по Москве.':'Общие счётчики ещё не подключены на сервере. Ниже только добровольный учёт.'));
- if(aggregate){
- const controls=el('div','analytics-controls');controls.append(button('7 дней',()=>showStats(7),days===7?'primary':'secondary'),button('30 дней',()=>showStats(30),days===30?'primary':'secondary'));box.append(controls);
+ if(!data.aggregate||!data.unique){
+ box.append(el('p','','Общие счётчики ещё не подключены на сервере.'),button('Обновить',()=>showStats(days)));return;
+ }
+ const periods=el('div','analytics-period');for(const d of [7,30]){const b=button(d+' дней',()=>showStats(d),days===d?'primary':'secondary');b.setAttribute('aria-pressed',String(days===d));periods.append(b);}box.append(periods);
  const cards=el('div','analytics-grid');
- for(const [label,value] of [['Уникальных за период (≈)',data.unique.period],['Уникальных сегодня (≈)',data.unique.today],['Уникальных всего (≈)',data.unique.all],['Запусков за период',data.aggregate.open],['Просмотров вакансий',data.aggregate.view],['Переходов к отклику',data.aggregate.apply]]){
- const card=el('div','analytics-cell');card.append(el('strong','',value),el('small','',label));cards.append(card);}
- box.append(cards,el('h3','','Запуски за '+days+' дней'));
- const chart=el('div','analytics-chart'),map=new Map(data.aggregateHistory.map(x=>[x.day,x.n])),max=Math.max(1,...data.aggregateHistory.map(x=>x.n));
- for(let i=days-1;i>=0;i--){const day=new Date(Date.parse(data.today+'T00:00:00Z')-i*86400000).toISOString().slice(0,10),n=map.get(day)||0;const row=el('div','analytics-row');row.append(el('span','',day.slice(8)+'.'+day.slice(5,7)));const track=el('div','analytics-track'),fill=el('i');fill.style.width=(100*n/max)+'%';track.append(fill);row.append(track,el('span','',n));chart.append(row);}
- box.append(chart,el('h3','','Популярные работодатели'));
- for(const employer of data.employers){box.append(el('p','',employer.company+': '+employer.views+' просмотров, '+employer.applies+' переходов'));}
- if(!data.employers.length)box.append(el('p','','Пока нет просмотров и переходов.'));
- box.append(el('h3','','Добровольный учёт'));
- }
- const grid=el('div','analytics-grid');
- for(const [label,value] of [['Согласились на учёт',data.total],['Активных сегодня',data.activeToday],['Новых сегодня',data.newUsers.today],['Новых за 7 дней',data.newUsers.week],['Новых за 30 дней',data.newUsers.month],['Уникальных переходов участников',data.clicks],['Нашли практику',data.found]]){
- const card=el('div','analytics-cell');card.append(el('strong','',value),el('small','',label));grid.append(card);
- }
- box.append(grid,el('h3','','Активность за 30 дней'));
- const chart=el('div','analytics-chart');const map=new Map(data.history.map(x=>[x.day,x.n]));const max=Math.max(1,...data.history.map(x=>x.n));
- for(let i=29;i>=0;i--){const day=new Date(Date.parse(data.today+'T00:00:00Z')-i*86400000).toISOString().slice(0,10),n=map.get(day)||0;const row=el('div','analytics-row');row.append(el('span','',day.slice(8)+'.'+day.slice(5,7)));const track=el('div','analytics-track');const fill=el('i');fill.style.width=(100*n/max)+'%';track.append(fill);row.append(track,el('span','',n));chart.append(row);}
- box.append(chart,button('Обновить',()=>showStats(days)));
+ for(const [label,value] of [['Уникальных за период (≈)',data.unique.period],['Уникальных сегодня (≈)',data.unique.today],['Запусков за период',data.aggregate.open],['Просмотров вакансий',data.aggregate.view],['Переходов к отклику',data.aggregate.apply],['Нашли практику · всего',data.found]]){
+ const card=el('div','analytics-cell');card.append(el('strong','',Number(value).toLocaleString('ru-RU')),el('small','',label));cards.append(card);}
+ box.append(cards,el('p','analytics-note','Уникальных аккаунтов за всё время: ≈ '+Number(data.unique.all).toLocaleString('ru-RU')+'. Отметки о практике — добровольные, за всё время.'));
+ const heading=el('h3','','Динамика за '+days+' дней'),controls=el('div','analytics-metrics'),chart=el('div','analytics-unified-chart');
+ box.append(heading,controls,chart);
+ const available=data.metricHistory||{open:data.aggregateHistory||[]};
+ const metrics=[['open','Запуски'],['unique','Уникальные'],['view','Просмотры'],['apply','Переходы']];
+ if(!Array.isArray(available[statsMetric]))statsMetric='open';
+ function select(metric){statsMetric=metric;for(const b of controls.children){const selected=b.dataset.metric===metric;b.className=selected?'primary':'secondary';b.setAttribute('aria-pressed',String(selected));}drawChart(chart,available[metric],data.today,days);}
+ for(const [key,label] of metrics){const b=button(label,()=>select(key));b.dataset.metric=key;b.disabled=!Array.isArray(available[key]);controls.append(b);}
+ select(statsMetric);
+ if(!data.metricHistory)box.append(el('p','analytics-note','Для остальных графиков требуется обновление кода Worker. Запуски и общие показатели уже доступны.'));
+ box.append(el('h3','','Популярные работодатели'));
+ const employers=el('div','analytics-employers'),maxViews=Math.max(1,...data.employers.map(e=>e.views));
+ for(const employer of data.employers){const row=el('div','analytics-employer'),head=el('div','analytics-employer-head');head.append(el('strong','',employer.company),el('span','',employer.views+' просм. · '+employer.applies+' перех.'));const track=el('div','analytics-track'),fill=el('i');fill.style.width=(100*employer.views/maxViews)+'%';track.append(fill);row.append(head,track);employers.append(row);}
+ if(!data.employers.length)employers.append(el('p','','Пока нет просмотров и переходов.'));
+ box.append(employers,el('p','analytics-note','Даты по Москве. Уникальная аудитория — приблизительная оценка без сохранения ID в общих таблицах.'),button('Обновить',()=>showStats(days)));
  }catch{if(box.isConnected){const status=box.querySelector('.analytics-status')||el('p','analytics-status');status.textContent='Статистика недоступна. Закройте приложение и откройте снова.';if(!status.isConnected)box.append(status);}}
 }
 export async function initAnalytics(endpoint){
