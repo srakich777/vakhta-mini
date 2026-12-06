@@ -16,3 +16,28 @@
 .avatar.logo-loaded .company-logo{opacity:1}
 
 .purple{background:#eee5fc;color:#6942a1}.chipdot.purple{background:#9871d3}
+
+/* v0.8.0: launch sequence and local Telegram greeting. */
+.launch-screen{position:fixed;inset:0;z-index:1000;isolation:isolate;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;color:#eaf6ed;background:radial-gradient(ellipse at 50% 40%,#214a35 0%,#0b1713 68%);overflow:hidden;transition:opacity .32s ease,visibility .32s;animation:launch-failsafe 0s 16s forwards}
+.launch-screen.launch-leaving{opacity:0;visibility:hidden;pointer-events:none}
+.launch-grid{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#9bdbb409 1px,transparent 1px),linear-gradient(#9bdbb409 1px,transparent 1px);background-size:28px 28px;mask-image:radial-gradient(ellipse,#000 5%,transparent 75%)}
+.launch-rig{width:min(190px,42vw);height:min(212px,36vh);display:block;overflow:visible}
+.launch-word{font-weight:850;font-size:clamp(38px,11vw,58px);letter-spacing:-.06em;line-height:1.05;margin-top:12px}
+.launch-word span{color:#c8f49b}
+.launch-sub{color:#a1c4ad;font-size:10px;font-weight:650;letter-spacing:3px;margin-top:9px}
+.launch-progress{height:3px;width:132px;border-radius:4px;background:#325441;margin-top:30px;overflow:hidden}
+.launch-progress i{height:100%;display:block;background:#a5e8b3;transform:scaleX(0);transform-origin:left center}
+.launch-caption{font-size:10px;letter-spacing:1.5px;color:#9bbca5;margin-top:12px}
+.launch-beacon{animation:launch-beacon .7s ease-in-out infinite alternate}
+@keyframes launch-beacon{from{opacity:.45}to{opacity:1}}
+@keyframes launch-failsafe{to{visibility:hidden;pointer-events:none;opacity:0}}
+.welcome-panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;margin-top:12px;padding:17px 18px;overflow-wrap:anywhere}
+.welcome-kicker{font-size:10px;letter-spacing:1.4px;font-weight:750;color:var(--accent)}
+.welcome-panel h2{font-size:21px;letter-spacing:-.5px;line-height:1.22;margin:7px 0 5px}
+.welcome-panel p{font-size:13px;line-height:1.45;color:var(--muted);margin:0}
+.welcome-stats{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);margin-top:13px;padding-top:12px;gap:12px}
+.welcome-stats strong{display:block;color:var(--accent);font-size:25px;line-height:1;font-variant-numeric:tabular-nums}
+.welcome-stats small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
+.launch-complete .top,.launch-complete .hero,.launch-complete .welcome-panel,.launch-complete .controls{animation:enter .35s ease-out both}
+.launch-complete .hero{animation-delay:35ms}.launch-complete .welcome-panel{animation-delay:70ms}.launch-complete .controls{animation-delay:105ms}
+@media(prefers-reduced-motion:reduce){.launch-screen{display:none!important}}
