@@ -148,10 +148,11 @@ export async function initAnalytics(endpoint,provider=()=>[]){
  session=await api('/session');
  if(!opened){opened=true;aggregateEvent('open');}
  const footer=document.querySelector('.footer');if(!footer)return;
- const controls=el('div','analytics-controls');privacyButton=button('Конфиденциальность',privacy);adminButton=button('Статистика',()=>showStats());privacyButton.hidden=true;adminButton.hidden=true;controls.append(privacyButton,button('Уведомления',notifications),adminButton);footer.after(controls);
+ const controls=el('div','analytics-controls');privacyButton=button('Конфиденциальность',privacy);adminButton=button('Статистика',()=>showStats());privacyButton.hidden=true;adminButton.hidden=true;controls.append(privacyButton,adminButton);footer.after(controls);
  dialog=el('dialog','analytics-dialog');dialog.setAttribute('aria-label','Статистика и конфиденциальность');document.querySelector('#app').append(dialog);
  dialog.addEventListener('close',()=>{document.body.classList.remove('dialog-open');setBack(null);});
  dialog.addEventListener('click',e=>{if(e.target===dialog)close();});sync();
+ const notifyTop=document.querySelector('#notify-top');if(notifyTop){notifyTop.onclick=()=>void notifications();notifyTop.hidden=false;}
  }catch{session=null;/* Analytics must never interrupt the catalog. */}
 }
 export function recordView(company){aggregateEvent('view',company);}
