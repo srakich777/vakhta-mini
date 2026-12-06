@@ -84,6 +84,14 @@ async function showStats(days=statsDays){
  for(const employer of data.employers){const row=el('div','analytics-employer'),head=el('div','analytics-employer-head');head.append(el('strong','',employer.company),el('span','',employer.views+' просм. · '+employer.applies+' перех.'));const track=el('div','analytics-track'),fill=el('i');fill.style.width=(100*employer.views/maxViews)+'%';track.append(fill);row.append(head,track);employers.append(row);}
  if(!data.employers.length)employers.append(el('p','','Пока нет просмотров и переходов.'));
  box.append(employers,el('p','analytics-note','Даты по Москве. Уникальная аудитория — приблизительная оценка без сохранения ID в общих таблицах.'),button('Обновить',()=>showStats(days)));
+ const reportStatus=el('p','analytics-note','Ежедневный отчёт в Telegram: 09:00 МСК за предыдущие сутки после настройки расписания Worker.');
+ const reportButton=button('Отправить тестовый отчёт',async()=>{
+ reportButton.disabled=true;reportStatus.textContent='Отправка…';
+ try{const r=await api('/report-test');reportStatus.textContent=r.duplicate?'Тест уже был запрошен сегодня. Проверь чат с ботом.':'Telegram принял сообщение. Проверь чат с ботом.';}
+ catch{reportStatus.textContent='Не удалось подтвердить отправку. Проверь обновление Worker и запусти бота через /start.';}
+ finally{reportButton.disabled=false;}
+ });
+ box.append(el('h3','','Личные уведомления'),reportStatus,reportButton);
  }catch{if(box.isConnected){const status=box.querySelector('.analytics-status')||el('p','analytics-status');status.textContent='Статистика недоступна. Закройте приложение и откройте снова.';if(!status.isConnected)box.append(status);}}
 }
 export async function initAnalytics(endpoint){
