@@ -12,3 +12,11 @@ CREATE TABLE IF NOT EXISTS aggregate_employer (
  n INTEGER NOT NULL DEFAULT 0 CHECK(n>=0),
  PRIMARY KEY(day,company,kind)
 );
+
+-- Approximate distinct accounts: fixed-size aggregate sketch per day and all time.
+CREATE TABLE IF NOT EXISTS aggregate_unique (
+ day TEXT NOT NULL,
+ bucket INTEGER NOT NULL CHECK(bucket BETWEEN 0 AND 4095),
+ rank INTEGER NOT NULL CHECK(rank BETWEEN 1 AND 245),
+ PRIMARY KEY(day,bucket)
+);
