@@ -40,6 +40,53 @@ function privacy(){
  });box.append(found);
  }
 }
+
+let catalogProvider=()=>[];
+function choice(label,options,value){
+ const wrap=el('label','notify-field'),select=el('select','');
+ wrap.append(el('span','',label),select);
+ for(const [v,t] of options){const o=el('option','',t);o.value=v;select.append(o);}
+ if(value&&!Array.from(select.options).some(o=>o.value===value)){const o=el('option','',value);o.value=value;select.append(o);}
+ select.value=value||'';return {wrap,select};
+}
+async function notifications(){
+ const box=sheet('Уведомления');const status=el('p','analytics-status','Загрузка…');box.append(status);
+ let data;
+ try{data=await api('/notify-status');}catch{status.textContent='Уведомления пока недоступны. Проверьте обновление приложения.';return;}
+ if(!dialog.open||!box.isConnected)return;
+ if(data.admin){status.textContent='Вам как владельцу приходят все новые предложения без фильтров. Отчёт по статистике остаётся отдельным сообщением в 09:00 МСК.';return;}
+ status.textContent=data.enabled?'Подписка включена.':'Подписка выключена.';
+ box.append(el('p','','Бот присылает подборки новых предложений, подходящих под ваши настройки. Для доставки сохраняются ваш Telegram ID, выбранные фильтры и время согласия. Можно отписаться в любое время: подписка и ожидающие сообщения удаляются.'));
+ const items=catalogProvider().filter(r=>!r.demo);
+ const values=(rows,k)=>[...new Set(rows.map(r=>r[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru'));
+ const country=choice('Страна',[['','Все страны'],...values(items,'country').map(x=>[x,x])],data.country);
+ const region=choice('Регион',[['','Все регионы'],...values(items.filter(r=>!data.country||r.country===data.country),'region').map(x=>[x,x])],data.region);
+ country.select.onchange=()=>{
+ region.select.replaceChildren();for(const x of ['',...values(items.filter(r=>!country.select.value||r.country===country.select.value),'region')]){const o=el('option','',x||'Все регионы');o.value=x;region.select.append(o);}
+ };
+ const category=choice('Тип предложения',[['','Все предложения'],['practice','Любая практика'],['confirmed','Подтверждённая практика'],['unconfirmed','Практика (без подтверждения бригады)'],['vacancy','Вакансии помбура'],['adjacent','Смежные вакансии']],data.category);
+ const experience=choice('Опыт',[['','Любой'],['none','Без опыта'],['entry','Начальный уровень'],['required','Нужен опыт'],['unknown','Не указано']],data.experience);
+ const paid=el('input');paid.type='checkbox';paid.checked=!!data.paid;const paidLabel=el('label','notify-check');paidLabel.append(paid,el('span','','Только оплачиваемая практика'));
+ box.append(country.wrap,region.wrap,category.wrap,experience.wrap,paidLabel);
+ const save=button(data.enabled?'Сохранить фильтры':'Подписаться на вакансии',async()=>{
+ save.disabled=true;
+ const finish=async(allowed)=>{
+ if(!allowed){status.textContent='Разрешите боту присылать сообщения или откройте его чат и нажмите /start.';save.disabled=false;return;}
+ try{await api('/notify-subscribe',{enabled:true,country:country.select.value,region:region.select.value,category:category.select.value,experience:experience.select.value,paid:paid.checked});if(box.isConnected&&dialog.open)void notifications();}
+ catch{status.textContent='Не удалось сохранить подписку. Попробуйте ещё раз.';save.disabled=false;}
+ };
+ if(data.enabled){await finish(true);return;}
+ const tg=window.Telegram?.WebApp;
+ try{if(typeof tg?.requestWriteAccess==='function'&&tg.isVersionAtLeast?.('6.9')){tg.requestWriteAccess(allowed=>void finish(allowed));}else{status.textContent='Для подписки обновите Telegram до актуальной версии.';save.disabled=false;}}
+ catch{status.textContent='Не удалось запросить разрешение Telegram.';save.disabled=false;}
+ },'primary');
+ box.append(save);
+ if(data.enabled)box.append(button('Отписаться',async()=>{
+ try{await api('/notify-subscribe',{enabled:false});if(box.isConnected&&dialog.open)void notifications();}
+ catch{status.textContent='Не удалось отписаться. Попробуйте снова.';}
+ }));
+}
+
 let statsDays=7,statsMetric='open';
 function drawChart(container,series,today,days){
  container.replaceChildren();
@@ -91,16 +138,17 @@ async function showStats(days=statsDays){
  catch{reportStatus.textContent='Не удалось подтвердить отправку. Проверь обновление Worker и запусти бота через /start.';}
  finally{reportButton.disabled=false;}
  });
- box.append(el('h3','','Личные уведомления'),reportStatus,reportButton);
+ box.append(el('h3','','Личные уведомления'),reportStatus,reportButton,button('Уведомления о вакансиях',notifications));
  }catch{if(box.isConnected){const status=box.querySelector('.analytics-status')||el('p','analytics-status');status.textContent='Статистика недоступна. Закройте приложение и откройте снова.';if(!status.isConnected)box.append(status);}}
 }
-export async function initAnalytics(endpoint){
+export async function initAnalytics(endpoint,provider=()=>[]){
+ catalogProvider=provider;
  if(!endpoint||!window.Telegram?.WebApp?.initData)return;
  try{const u=new URL(endpoint);if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash||u.pathname!=='/')return;base=u.origin;initData=window.Telegram.WebApp.initData;
  session=await api('/session');
  if(!opened){opened=true;aggregateEvent('open');}
  const footer=document.querySelector('.footer');if(!footer)return;
- const controls=el('div','analytics-controls');privacyButton=button('Конфиденциальность',privacy);adminButton=button('Статистика',()=>showStats());privacyButton.hidden=true;adminButton.hidden=true;controls.append(privacyButton,adminButton);footer.after(controls);
+ const controls=el('div','analytics-controls');privacyButton=button('Конфиденциальность',privacy);adminButton=button('Статистика',()=>showStats());privacyButton.hidden=true;adminButton.hidden=true;controls.append(privacyButton,button('Уведомления',notifications),adminButton);footer.after(controls);
  dialog=el('dialog','analytics-dialog');dialog.setAttribute('aria-label','Статистика и конфиденциальность');document.querySelector('#app').append(dialog);
  dialog.addEventListener('close',()=>{document.body.classList.remove('dialog-open');setBack(null);});
  dialog.addEventListener('click',e=>{if(e.target===dialog)close();});sync();
