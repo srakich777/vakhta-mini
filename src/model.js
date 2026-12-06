@@ -2,7 +2,8 @@ import {normalizeExtras,advancedMatch} from './features.js?v=050';
 export const statuses = Object.freeze({
   confirmed: {label:'Подтверждённая практика в буровой бригаде', short:'В составе бригады', tone:'green'},
   unconfirmed: {label:'Практика (без подтверждения бригады)', short:'Практика (без подтверждения)', tone:'amber'},
-  vacancy: {label:'Обычная вакансия помбура', short:'Вакансия помбура', tone:'blue'}
+  vacancy: {label:'Обычная вакансия помбура', short:'Вакансия помбура', tone:'blue'},
+  adjacent: {label:'Смежная вакансия', short:'Смежные вакансии', tone:'purple'}
 });
 export function safeUrl(value){try{const u=new URL(value);return u.protocol==='https:' && !u.username && !u.password ? u.href : null;}catch{return null;}}
 const nonempty=v=>typeof v==='string' && v.trim().length>0;
