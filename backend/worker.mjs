@@ -26,7 +26,7 @@ const day=()=>new Date(Date.now()+3*3600000).toISOString().slice(0,10);
 const ago=(today,n)=>new Date(Date.parse(today+'T00:00:00Z')-n*86400000).toISOString().slice(0,10);
 const q=(db,sql,...args)=>db.prepare(sql).bind(...args);
 async function touch(db,id,today){await db.batch([q(db,'UPDATE users SET last_day=? WHERE uid=?',today,id),q(db,'INSERT OR IGNORE INTO activity(uid,day) SELECT uid,? FROM users WHERE uid=?',today,id)]);}
-async function stats(db,today){
+async function stats(db,today,days=30){
  const week=ago(today,6),month=ago(today,29);
  const [total,active,newUsers,clicks,found,history]=await db.batch([
  q(db,'SELECT count(*) AS n FROM users'),
@@ -36,7 +36,14 @@ async function stats(db,today){
  q(db,'SELECT count(*) AS n FROM users WHERE found=1'),
  q(db,'SELECT day,count(*) AS n FROM activity WHERE day>=? GROUP BY day ORDER BY day',month)
  ]);
- return {total:total.results[0].n,activeToday:active.results[0].n,newUsers:newUsers.results[0],clicks:clicks.results[0].n,found:found.results[0].n,history:history.results,today};
+ const since=ago(today,days-1);
+ const [events,series,employers]=await db.batch([
+ q(db,'SELECT kind,sum(n) AS n FROM aggregate_daily WHERE day>=? GROUP BY kind',since),
+ q(db,"SELECT day,n FROM aggregate_daily WHERE kind='open' AND day>=? ORDER BY day",since),
+ q(db,"SELECT company,sum(CASE WHEN kind='view' THEN n ELSE 0 END) AS views,sum(CASE WHEN kind='apply' THEN n ELSE 0 END) AS applies FROM aggregate_employer WHERE day>=? GROUP BY company ORDER BY views DESC,applies DESC LIMIT 10",since)
+ ]);
+ const aggregate={open:0,view:0,apply:0};for(const row of events.results)if(Object.hasOwn(aggregate,row.kind))aggregate[row.kind]=row.n;
+ return {total:total.results[0].n,activeToday:active.results[0].n,newUsers:newUsers.results[0],clicks:clicks.results[0].n,found:found.results[0].n,history:history.results,today,days,aggregate,aggregateHistory:series.results,employers:employers.results};
 }
 export default {async fetch(req,env){
  if(req.headers.get('Origin')!==ORIGIN)return reply({error:'origin'},403);
@@ -45,14 +52,24 @@ export default {async fetch(req,env){
  if(!env.DB||!env.BOT_TOKEN||!env.ADMIN_ID||!env.ANALYTICS_KEY)return reply({error:'not_configured'},503);
  const route=new URL(req.url).pathname;
  try{
-  if(!['/session','/consent','/click','/found','/stats'].includes(route))return reply({error:'not_found'},404);
+  if(!['/session','/consent','/click','/found','/stats','/event'].includes(route))return reply({error:'not_found'},404);
   if(Number(req.headers.get('Content-Length')||0)>20000)return reply({error:'size'},413);
   const raw=await req.text();if(raw.length>20000)return reply({error:'size'},413);
   let body;try{body=JSON.parse(raw);}catch{return reply({error:'json'},400);}
   const telegramId=await authenticate(body?.initData,env.BOT_TOKEN);
   if(!telegramId)return reply({error:'unauthorized'},401);
   const admin=telegramId===String(env.ADMIN_ID).trim();
-  if(route==='/stats')return admin?reply(await stats(env.DB,day())):reply({error:'forbidden'},403);
+  if(route==='/stats')return admin?reply(await stats(env.DB,day(),body.days===7?7:30)):reply({error:'forbidden'},403);
+  // Aggregate events: authenticate transiently, but never store a user identifier in these tables.
+  if(route==='/event'){
+   const kind=body.kind,company=typeof body.company==='string'?body.company.trim():'';
+   if(!['open','view','apply'].includes(kind))return reply({error:'invalid_event'},400);
+   if(kind!=='open'&&(!company||company.length>180||/[\u0000-\u001f\u007f]/.test(company)))return reply({error:'invalid_company'},400);
+   const today=day(),db=env.DB;
+   const statements=[q(db,'INSERT INTO aggregate_daily(day,kind,n) VALUES(?,?,1) ON CONFLICT(day,kind) DO UPDATE SET n=n+1',today,kind)];
+   if(kind!=='open')statements.push(q(db,'INSERT INTO aggregate_employer(day,company,kind,n) VALUES(?,?,?,1) ON CONFLICT(day,company,kind) DO UPDATE SET n=n+1',today,company,kind));
+   await db.batch(statements);return reply({ok:true});
+  }
   const uid=hex(await sign(await key(enc.encode(env.ANALYTICS_KEY)),'vakhta:'+telegramId));
   const today=day(),db=env.DB;
   if(route==='/consent'){
