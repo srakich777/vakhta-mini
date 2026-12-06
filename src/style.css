@@ -114,3 +114,6 @@
 @keyframes notify-glow{0%,100%{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 10%,transparent)}45%{box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 16%,transparent),0 0 14px color-mix(in srgb,var(--accent) 24%,transparent)}}
 @media(max-width:350px){.notify-top.notify-invite{padding:0 8px;gap:5px}.notify-label{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.notify-attention,.notify-attention svg{animation:none!important}}
+
+/* v0.10.6: solid red dot only for confirmed unsubscribed state */
+.notify-bell-wrap{position:relative;display:grid;place-items:center;flex:0 0 22px;width:22px;height:22px}.notify-dot{display:none;position:absolute;top:-2px;right:-2px;width:8px;height:8px;border-radius:50%;background:#ef4444;border:0;box-shadow:none;pointer-events:none}.notify-top.notify-invite .notify-dot{display:block}
