@@ -101,3 +101,16 @@
 
 /* v0.10.2: accessible notification shortcut in header */
 .top{gap:10px}.top .brand{min-width:0}.top-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}.notify-top{width:44px;height:44px;flex-shrink:0;color:var(--accent);transition:background .16s,transform .16s}.notify-top:active{transform:scale(.94);background:var(--bg)}@media(max-width:350px){.top-actions{gap:6px}.top-actions .mode{font-size:10px}}
+
+/* v0.10.4: subscription CTA, one-time gentle attention, no persistent flashing */
+.notify-top{display:flex;align-items:center;justify-content:center;gap:7px;transition:background .18s,transform .16s,border-color .18s;white-space:nowrap}
+.notify-top svg{flex-shrink:0;transform-origin:50% 20%}
+.notify-top.notify-invite{width:auto;padding:0 12px;border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 10%,transparent)}
+.notify-label{font-size:12px;font-weight:750;line-height:1}
+.notify-top.notify-active{background:color-mix(in srgb,var(--accent) 12%,var(--surface));border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
+.notify-attention{animation:notify-glow 1.4s ease-out 2}
+.notify-attention svg{animation:notify-ring .75s ease-in-out 2}
+@keyframes notify-ring{0%,100%{transform:rotate(0)}20%{transform:rotate(-13deg)}40%{transform:rotate(11deg)}60%{transform:rotate(-7deg)}80%{transform:rotate(4deg)}}
+@keyframes notify-glow{0%,100%{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 10%,transparent)}45%{box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 16%,transparent),0 0 14px color-mix(in srgb,var(--accent) 24%,transparent)}}
+@media(max-width:350px){.notify-top.notify-invite{padding:0 8px;gap:5px}.notify-label{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.notify-attention,.notify-attention svg{animation:none!important}}
