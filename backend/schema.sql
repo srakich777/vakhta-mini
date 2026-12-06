@@ -1,0 +1,14 @@
+CREATE TABLE IF NOT EXISTS users (
+ uid TEXT PRIMARY KEY, first_day TEXT NOT NULL, last_day TEXT NOT NULL,
+ found INTEGER NOT NULL DEFAULT 0 CHECK(found IN (0,1))
+);
+CREATE TABLE IF NOT EXISTS activity (
+ uid TEXT NOT NULL REFERENCES users(uid) ON DELETE CASCADE,
+ day TEXT NOT NULL, PRIMARY KEY(uid,day)
+);
+CREATE TABLE IF NOT EXISTS clicks (
+ uid TEXT NOT NULL REFERENCES users(uid) ON DELETE CASCADE,
+ job_id TEXT NOT NULL, day TEXT NOT NULL, PRIMARY KEY(uid,job_id,day)
+);
+CREATE INDEX IF NOT EXISTS activity_day ON activity(day);
+CREATE INDEX IF NOT EXISTS users_first_day ON users(first_day);

@@ -1,0 +1,31 @@
+// Run with Node.js 20+: node --test backend/worker.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHmac,webcrypto} from 'node:crypto';
+import worker,{authenticate} from './worker.mjs';
+if(!globalThis.crypto)globalThis.crypto=webcrypto;
+const token='123456:TEST_TOKEN_NOT_REAL',now=Math.floor(Date.now()/1000);
+function signed(id,date=now){
+ const p=new URLSearchParams({auth_date:String(date),user:JSON.stringify({id,first_name:'Test'}),query_id:'test'});
+ const check=[...p.entries()].sort((a,b)=>a[0]<b[0]?-1:1).map(([k,v])=>k+'='+v).join('\n');
+ const key=createHmac('sha256','WebAppData').update(token).digest();
+ p.set('hash',createHmac('sha256',key).update(check).digest('hex'));return p.toString();
+}
+test('valid Telegram data',async()=>assert.equal(await authenticate(signed(123),token,now),'123'));
+test('modified ID rejected',async()=>{
+ const p=new URLSearchParams(signed(123));p.set('user',JSON.stringify({id:456}));assert.equal(await authenticate(p.toString(),token,now),null);
+});
+test('expired and future data rejected',async()=>{
+ assert.equal(await authenticate(signed(123,now-86401),token,now),null);
+ assert.equal(await authenticate(signed(123,now+61),token,now),null);
+});
+test('duplicate parameters and bad token rejected',async()=>{
+ assert.equal(await authenticate(signed(123)+'&user=x',token,now),null);
+ assert.equal(await authenticate(signed(123),'wrong-token',now),null);
+});
+const env={BOT_TOKEN:token,ADMIN_ID:'123',ANALYTICS_KEY:'test-only-not-real-secret-123456789',DB:{prepare(){throw Error('must not access DB before authorization');}}};
+const req=(data,origin='https://srakich777.github.io')=>new Request('https://example.com/stats',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({initData:data})});
+test('unauthenticated stats rejected',async()=>assert.equal((await worker.fetch(req(''),env)).status,401));
+test('ordinary authenticated user cannot read stats',async()=>assert.equal((await worker.fetch(req(signed(456)),env)).status,403));
+test('foreign origin rejected',async()=>assert.equal((await worker.fetch(req(signed(123),'https://example.org'),env)).status,403));
+test('missing configuration rejected',async()=>assert.equal((await worker.fetch(req(signed(123)),{})).status,503));

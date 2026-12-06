@@ -1,0 +1,78 @@
+// Separate Worker: never installs or changes the existing bot webhook.
+const ORIGIN='https://srakich777.github.io';
+const enc=new TextEncoder();
+const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
+async function key(bytes){return crypto.subtle.importKey('raw',bytes,{name:'HMAC',hash:'SHA-256'},false,['sign','verify']);}
+async function sign(k,s){return crypto.subtle.sign('HMAC',k,enc.encode(s));}
+export async function authenticate(raw,token,now=Math.floor(Date.now()/1000)){
+ if(typeof raw!=='string'||raw.length>16384||!token)return null;
+ try{
+  const p=new URLSearchParams(raw),seen=new Set();
+  for(const [k] of p){if(seen.has(k))return null;seen.add(k);}
+  const hash=p.get('hash'),date=p.get('auth_date');
+  if(!/^[a-f0-9]{64}$/i.test(hash||'')||!/^\d+$/.test(date||''))return null;
+  const age=now-Number(date);if(age< -60||age>86400)return null;
+  const check=[...p.entries()].filter(([k])=>k!=='hash').sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0).map(([k,v])=>k+'='+v).join('\n');
+  const secret=await sign(await key(enc.encode('WebAppData')),token);
+  const bytes=Uint8Array.from(hash.match(/../g),x=>parseInt(x,16));
+  if(!await crypto.subtle.verify('HMAC',await key(secret),bytes,enc.encode(check)))return null;
+  const user=JSON.parse(p.get('user')||'null');
+  return Number.isSafeInteger(user?.id)&&user.id>0?String(user.id):null;
+ }catch{return null;}
+}
+const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','Access-Control-Allow-Origin':ORIGIN,'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Vary':'Origin','X-Content-Type-Options':'nosniff'};
+const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers});
+const day=()=>new Date(Date.now()+3*3600000).toISOString().slice(0,10);
+const ago=(today,n)=>new Date(Date.parse(today+'T00:00:00Z')-n*86400000).toISOString().slice(0,10);
+const q=(db,sql,...args)=>db.prepare(sql).bind(...args);
+async function touch(db,id,today){await db.batch([q(db,'UPDATE users SET last_day=? WHERE uid=?',today,id),q(db,'INSERT OR IGNORE INTO activity(uid,day) SELECT uid,? FROM users WHERE uid=?',today,id)]);}
+async function stats(db,today){
+ const week=ago(today,6),month=ago(today,29);
+ const [total,active,newUsers,clicks,found,history]=await db.batch([
+ q(db,'SELECT count(*) AS n FROM users'),
+ q(db,'SELECT count(*) AS n FROM activity WHERE day=?',today),
+ q(db,'SELECT coalesce(sum(first_day=?),0) AS today,coalesce(sum(first_day>=?),0) AS week,coalesce(sum(first_day>=?),0) AS month FROM users',today,week,month),
+ q(db,'SELECT count(*) AS n FROM clicks'),
+ q(db,'SELECT count(*) AS n FROM users WHERE found=1'),
+ q(db,'SELECT day,count(*) AS n FROM activity WHERE day>=? GROUP BY day ORDER BY day',month)
+ ]);
+ return {total:total.results[0].n,activeToday:active.results[0].n,newUsers:newUsers.results[0],clicks:clicks.results[0].n,found:found.results[0].n,history:history.results,today};
+}
+export default {async fetch(req,env){
+ if(req.headers.get('Origin')!==ORIGIN)return reply({error:'origin'},403);
+ if(req.method==='OPTIONS')return new Response(null,{status:204,headers});
+ if(req.method!=='POST')return reply({error:'method'},405);
+ if(!env.DB||!env.BOT_TOKEN||!env.ADMIN_ID||!env.ANALYTICS_KEY)return reply({error:'not_configured'},503);
+ const route=new URL(req.url).pathname;
+ try{
+  if(!['/session','/consent','/click','/found','/stats'].includes(route))return reply({error:'not_found'},404);
+  if(Number(req.headers.get('Content-Length')||0)>20000)return reply({error:'size'},413);
+  const raw=await req.text();if(raw.length>20000)return reply({error:'size'},413);
+  let body;try{body=JSON.parse(raw);}catch{return reply({error:'json'},400);}
+  const telegramId=await authenticate(body?.initData,env.BOT_TOKEN);
+  if(!telegramId)return reply({error:'unauthorized'},401);
+  const admin=telegramId===String(env.ADMIN_ID).trim();
+  if(route==='/stats')return admin?reply(await stats(env.DB,day())):reply({error:'forbidden'},403);
+  const uid=hex(await sign(await key(enc.encode(env.ANALYTICS_KEY)),'vakhta:'+telegramId));
+  const today=day(),db=env.DB;
+  if(route==='/consent'){
+   if(typeof body.enabled!=='boolean')return reply({error:'invalid'},400);
+   if(body.enabled){await q(db,'INSERT OR IGNORE INTO users(uid,first_day,last_day) VALUES(?,?,?)',uid,today,today).run();await touch(db,uid,today);}
+   else await db.batch([q(db,'DELETE FROM clicks WHERE uid=?',uid),q(db,'DELETE FROM activity WHERE uid=?',uid),q(db,'DELETE FROM users WHERE uid=?',uid)]);
+   return reply({admin,consented:body.enabled,found:body.enabled?Boolean((await q(db,'SELECT found FROM users WHERE uid=?',uid).first())?.found):false});
+  }
+  const user=await q(db,'SELECT found FROM users WHERE uid=?',uid).first();
+  if(route==='/session'){if(user)await touch(db,uid,today);return reply({admin,consented:!!user,found:!!user?.found});}
+  if(!user)return reply({error:'consent_required'},403);
+  if(route==='/click'){
+   if(typeof body.jobId!=='string'||!/^tracker-[a-zA-Z0-9_-]{1,100}$/.test(body.jobId))return reply({error:'invalid_job'},400);
+   await q(db,'INSERT OR IGNORE INTO clicks(uid,job_id,day) SELECT uid,?,? FROM users WHERE uid=?',body.jobId,today,uid).run();
+   return reply({ok:true});
+  }
+  if(route==='/found'){
+   if(typeof body.found!=='boolean')return reply({error:'invalid'},400);
+   await q(db,'UPDATE users SET found=? WHERE uid=?',Number(body.found),uid).run();return reply({ok:true,found:body.found});
+  }
+  return reply({error:'not_found'},404);
+ }catch{return reply({error:'server_error'},500);}
+}};
