@@ -41,3 +41,10 @@
 .launch-complete .top,.launch-complete .hero,.launch-complete .welcome-panel,.launch-complete .controls{animation:enter .35s ease-out both}
 .launch-complete .hero{animation-delay:35ms}.launch-complete .welcome-panel{animation-delay:70ms}.launch-complete .controls{animation-delay:105ms}
 @media(prefers-reduced-motion:reduce){.launch-screen{display:none!important}}
+
+/* v0.8.2: three compact live counters and contrasting logo tiles. */
+.welcome-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.welcome-stats small{line-height:1.35}
+.welcome-fresh strong{color:var(--accent)}
+.avatar.brand-avatar.logo-loaded.logo-light{background:#fff}
+@media(max-width:350px){.welcome-stats small{font-size:10px}.welcome-stats strong{font-size:22px}}
