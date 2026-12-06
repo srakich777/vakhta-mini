@@ -23,14 +23,14 @@ function privacy(){
  const status=el('p','',session?.consented?'Участие включено.':'Участие выключено.');box.append(status);
  const toggle=button(session?.consented?'Отключить и удалить мои данные':'Разрешить статистику',async()=>{
  if(busy)return;busy=true;toggle.disabled=true;
- try{session=await api('/consent',{enabled:!session.consented});sync();privacy();}
+ try{session=await api('/consent',{enabled:!session.consented});sync();if(dialog.open&&box.isConnected)privacy();}
  catch{status.textContent='Не удалось сохранить настройку. Попробуйте ещё раз.';}
  finally{busy=false;toggle.disabled=false;}
  },'primary');box.append(toggle);
  if(session?.consented){
  const found=button(session.found?'Отменить отметку о практике':'Я нашёл практику!',async()=>{
  if(busy)return;busy=true;found.disabled=true;
- try{const r=await api('/found',{found:!session.found});session.found=r.found;privacy();}
+ try{const r=await api('/found',{found:!session.found});session.found=r.found;if(dialog.open&&box.isConnected)privacy();}
  catch{status.textContent='Не удалось сохранить отметку.';}finally{busy=false;found.disabled=false;}
  });box.append(found);
  }
@@ -50,14 +50,14 @@ async function showStats(){
  const chart=el('div','analytics-chart');const map=new Map(data.history.map(x=>[x.day,x.n]));const max=Math.max(1,...data.history.map(x=>x.n));
  for(let i=29;i>=0;i--){const day=new Date(Date.parse(data.today+'T00:00:00Z')-i*86400000).toISOString().slice(0,10),n=map.get(day)||0;const row=el('div','analytics-row');row.append(el('span','',day.slice(8)+'.'+day.slice(5,7)));const track=el('div','analytics-track');const fill=el('i');fill.style.width=(100*n/max)+'%';track.append(fill);row.append(track,el('span','',n));chart.append(row);}
  box.append(chart,button('Обновить',showStats));
- }catch{if(box.isConnected)box.querySelector('.analytics-status').textContent='Статистика недоступна. Закройте приложение и откройте снова.';}
+ }catch{if(box.isConnected){const status=box.querySelector('.analytics-status')||el('p','analytics-status');status.textContent='Статистика недоступна. Закройте приложение и откройте снова.';if(!status.isConnected)box.append(status);}}
 }
 export async function initAnalytics(endpoint){
  if(!endpoint||!window.Telegram?.WebApp?.initData)return;
  try{const u=new URL(endpoint);if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash||u.pathname!=='/')return;base=u.origin;initData=window.Telegram.WebApp.initData;
  session=await api('/session');
  const footer=document.querySelector('.footer');if(!footer)return;
- const controls=el('div','analytics-controls');privacyButton=button('Конфиденциальность',privacy);adminButton=button('Статистика',showStats);controls.append(privacyButton,adminButton);footer.after(controls);
+ const controls=el('div','analytics-controls');privacyButton=button('Конфиденциальность',privacy);adminButton=button('Статистика',showStats);privacyButton.hidden=true;adminButton.hidden=true;controls.append(privacyButton,adminButton);footer.after(controls);
  dialog=el('dialog','analytics-dialog');dialog.setAttribute('aria-label','Статистика и конфиденциальность');document.querySelector('#app').append(dialog);
  dialog.addEventListener('close',()=>{document.body.classList.remove('dialog-open');setBack(null);});
  dialog.addEventListener('click',e=>{if(e.target===dialog)close();});sync();
