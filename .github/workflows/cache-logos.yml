@@ -1,0 +1,34 @@
+name: Cache employer logos (one-time release)
+on:
+  push:
+    branches:
+      - release/v0.10.7
+    paths:
+      - '.github/workflows/cache-logos.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  cache:
+    if: github.ref == 'refs/heads/release/v0.10.7'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow==11.3.0
+      - run: python scripts/cache-logos.py
+      - name: Save successfully decoded images
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! compgen -G 'src/logos/*.webp' > /dev/null; then
+            echo "No images downloaded; leaving fallback URLs intact."
+            exit 0
+          fi
+          git add src/logos/*.webp
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Cache verified raster logo files for v0.10.7"
+          git push origin HEAD:release/v0.10.7
