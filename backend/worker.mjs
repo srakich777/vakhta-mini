@@ -113,7 +113,102 @@ async function sendReport(env,date,test=false,send=fetch){
  await q(db,"UPDATE report_delivery SET status='sent' WHERE report_key=?",reportKey).run();
  return {ok:true,duplicate:false};
 }
+
+const VACANCY_CRON='*/15 * * * *';
+const CATALOG_URL='https://raw.githubusercontent.com/srakich777/vakhta-mini/main/data/catalog.json';
+const MINI_URL='https://srakich777.github.io/vakhta-mini/';
+const INITIAL_IDS=["tracker-0dbf9ccf8a7ba8f1","tracker-ae12bf2fee30cc7f","tracker-edfe0055074692fe","tracker-14b621347fb50da2","tracker-74b3668d81acb3bc","tracker-9290ca52625846ca","tracker-b4c8057a87cc15f3","tracker-f4591b4037d352a6","tracker-49e41901ab86fd2b","tracker-e88178c65b771c8f","tracker-db2783d1dde85cfa","tracker-472bd56612fecfcc","tracker-48649190c5b89748","tracker-7232e2f3d0a81559","tracker-0873c177e7d8389e","tracker-549f78c7b3f18274","tracker-c56250c615acaaa4","tracker-ff2bd1b2db1abde4","tracker-74e9fd5f96edf3fc","tracker-5653327eddd247e8","tracker-7aa2521cd6c18efc","tracker-7bf554df329261ca","tracker-e66aa5f6805e7cec","tracker-b4d0d8763be53e4e","tracker-778e5a3f0ae58305","tracker-4a31eb7f913293e4","tracker-0c4da3b519afbd1f","tracker-86a4b532fb91251e","tracker-a5284b25f3e177c3","tracker-c23b043a1498850a","tracker-98c3d32bed55c845","tracker-754352b8e8eeb870","tracker-9ca5433e9ddacbac","tracker-604a943c52062be6","tracker-2d96b2a4342c260d","tracker-fb6897c661d45d7b","tracker-413b1c9ec2d6be85","tracker-99d8c310ac1bb65a","tracker-4a055ed8ccfa5348","tracker-446673eaf9c24361","tracker-590a2faf543923d3","tracker-c0d12d9b702178a1","tracker-310edded2caaa863","tracker-ccab51412ab6516b","tracker-28eac17e1d8a1793","tracker-8512f5f0e2d9e6fa","tracker-00b42e224ad39fb4","tracker-2c6ad0ac088a73ec","tracker-0433894141753017","tracker-e77bb0a50f38df84","tracker-d8bd100e075e9dbf","tracker-5764c875700a6b62","tracker-767da2d090abfe2b","tracker-251b7e9579514163","tracker-5da48ff8512280a8","tracker-ae214a74ecc0726f","tracker-a94ad1d38772b32c","tracker-2c4e9922dc6a074d","tracker-c6d83ae0f993217b","tracker-f9ecd8b89847ac5b","tracker-98e7f102408b8484","tracker-4605f766f3c09825","tracker-f2bcd836766da849","tracker-0ac2ff1c7f4ed952"];
+const TYPES={confirmed:'Подтверждённая практика',unconfirmed:'Практика (без подтверждения бригады)',vacancy:'Вакансия помбура',adjacent:'Смежная вакансия'};
+async function notifySchema(db){
+ await db.batch([
+ db.prepare('CREATE TABLE IF NOT EXISTS notify_subscribers (chat_id TEXT PRIMARY KEY, country TEXT NOT NULL, region TEXT NOT NULL, category TEXT NOT NULL, experience TEXT NOT NULL, paid INTEGER NOT NULL, consent_at INTEGER NOT NULL)'),
+ db.prepare('CREATE TABLE IF NOT EXISTS notify_seen (id TEXT PRIMARY KEY)'),
+ db.prepare('CREATE TABLE IF NOT EXISTS notify_meta (name TEXT PRIMARY KEY)'),
+ db.prepare("CREATE TABLE IF NOT EXISTS notify_outbox (id INTEGER PRIMARY KEY AUTOINCREMENT, chat_id TEXT NOT NULL, payload TEXT NOT NULL, created_at INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'pending', attempts INTEGER NOT NULL DEFAULT 0, next_at INTEGER NOT NULL DEFAULT 0)"),
+ db.prepare('CREATE INDEX IF NOT EXISTS notify_pending ON notify_outbox(status,next_at,id)')
+ ]);
+}
+export function normalizeSubscription(body){
+ const valid=v=>typeof v==='string'&&v.length<=200&&!/[\u0000-\u001f\u007f]/.test(v);
+ const country=body.country??'',region=body.region??'',category=body.category??'',experience=body.experience??'';
+ if(!valid(country)||!valid(region)||!['','practice','confirmed','unconfirmed','vacancy','adjacent'].includes(category)||!['','none','entry','required','unknown'].includes(experience)||typeof body.paid!=='boolean')return null;
+ return {country,region,category,experience,paid:body.paid?1:0};
+}
+export function notificationCatalog(data){
+ if(data?.schemaVersion!==1||!Array.isArray(data.items)||!data.items.length||data.items.length>1000)throw Error('catalog_invalid');
+ const seen=new Set(),out=[];
+ for(const r of data.items){
+ if(r?.demo===true)continue;
+ if(!r||!/^tracker-[a-zA-Z0-9_-]{1,100}$/.test(r.id||'')||seen.has(r.id)||!Object.hasOwn(TYPES,r.status)||!['title','company','region','country'].every(k=>typeof r[k]==='string'&&r[k].trim()&&r[k].length<=500))throw Error('catalog_invalid');
+ seen.add(r.id);
+ out.push({id:r.id,title:r.title.slice(0,200),company:r.company.slice(0,180),country:r.country,region:r.region,status:r.status,experience:['none','entry','required','unknown'].includes(r.experienceLevel)?r.experienceLevel:'unknown',paid:['paid','stated'].includes(r.compensationStatus)&&['confirmed','unconfirmed'].includes(r.status)?1:0});
+ }
+ if(!out.length)throw Error('catalog_empty');return out;
+}
+async function loadNotificationCatalog(){
+ const res=await fetch(CATALOG_URL,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000),headers:{Accept:'application/json'}});
+ if(!res.ok)throw Error('catalog_http');const raw=await res.text();if(raw.length>2000000)throw Error('catalog_size');return notificationCatalog(JSON.parse(raw));
+}
+async function enqueueVacancies(db,items,admin){
+ const json=JSON.stringify(items),now=Date.now();
+ // One D1 transaction: seed existing catalog once; enqueue only unseen IDs; then remember them.
+ await db.batch([
+ q(db,"INSERT OR IGNORE INTO notify_seen(id) SELECT value FROM json_each(?) WHERE NOT EXISTS (SELECT 1 FROM notify_meta WHERE name='seeded-v1')",JSON.stringify(INITIAL_IDS)),
+ db.prepare("INSERT OR IGNORE INTO notify_meta(name) VALUES('seeded-v1')"),
+ q(db,`INSERT INTO notify_outbox(chat_id,payload,created_at,status)
+ SELECT r.chat_id,json_group_array(json(j.value)),?,'pending'
+ FROM (SELECT chat_id,country,region,category,experience,paid FROM notify_subscribers WHERE chat_id<>?
+ UNION ALL SELECT ?,'','','','',0) r
+ JOIN json_each(?) j ON (r.country='' OR r.country=json_extract(j.value,'$.country'))
+ AND (r.region='' OR r.region=json_extract(j.value,'$.region'))
+ AND (r.category='' OR r.category=json_extract(j.value,'$.status') OR (r.category='practice' AND json_extract(j.value,'$.status') IN ('confirmed','unconfirmed')))
+ AND (r.experience='' OR r.experience=json_extract(j.value,'$.experience'))
+ AND (r.paid=0 OR json_extract(j.value,'$.paid')=1)
+ LEFT JOIN notify_seen s ON s.id=json_extract(j.value,'$.id')
+ WHERE s.id IS NULL GROUP BY r.chat_id`,now,admin,admin,json),
+ q(db,"INSERT OR IGNORE INTO notify_seen(id) SELECT json_extract(value,'$.id') FROM json_each(?)",json)
+ ]);
+}
+export function vacancyMessage(items){
+ const head=['🛢 Вахта · новые предложения','Новых в каталоге: '+items.length,''];
+ const counts=Object.keys(TYPES).map(k=>[k,items.filter(x=>x.status===k).length]).filter(x=>x[1]);
+ for(const [k,n] of counts)head.push(TYPES[k]+': '+n);
+ head.push('');
+ for(const item of items.slice(0,5))head.push('• '+item.company+' — '+item.title+'\n'+item.country+' · '+item.region+'\n'+TYPES[item.status]);
+ if(items.length>5)head.push('Ещё предложений: '+(items.length-5));
+ head.push('Откройте каталог, чтобы посмотреть условия.','Отписка: Вахта → Уведомления.');
+ return head.join('\n').slice(0,3900);
+}
+async function deliverVacancies(env,admin){
+ const db=env.DB,now=Date.now();
+ await q(db,"DELETE FROM notify_outbox WHERE created_at<?",now-7*86400000).run();
+ const pending=await q(db,"SELECT id,chat_id,payload,attempts FROM notify_outbox WHERE status='pending' AND next_at<=? ORDER BY (chat_id=?) DESC,id LIMIT 6",now,admin).all();
+ for(const row of pending.results){
+  // Claim only if still subscribed (owner is always eligible). Concurrent cron executions cannot both claim.
+  const claim=await q(db,"UPDATE notify_outbox SET status='sending',attempts=attempts+1 WHERE id=? AND status='pending' AND (chat_id=? OR EXISTS(SELECT 1 FROM notify_subscribers s WHERE s.chat_id=notify_outbox.chat_id))",row.id,admin).run();
+  if(claim.meta.changes!==1)continue;
+  let res,payload;
+  try{
+   res=await fetch('https://api.telegram.org/bot'+env.BOT_TOKEN+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:row.chat_id,text:vacancyMessage(JSON.parse(row.payload)),link_preview_options:{is_disabled:true},reply_markup:{inline_keyboard:[[{text:'Открыть Вахту',web_app:{url:MINI_URL}}]]}}),signal:AbortSignal.timeout(10000),redirect:'error'});
+   payload=await res.json();
+  }catch{await q(db,"UPDATE notify_outbox SET status='unknown' WHERE id=?",row.id).run();continue;}
+  if(res.ok&&payload?.ok===true){await q(db,'DELETE FROM notify_outbox WHERE id=?',row.id).run();continue;}
+  const err=Number(payload?.error_code||res.status);
+  if(payload?.ok===false&&[400,403].includes(err)&&row.chat_id!==admin){await db.batch([q(db,'DELETE FROM notify_subscribers WHERE chat_id=?',row.chat_id),q(db,'DELETE FROM notify_outbox WHERE chat_id=?',row.chat_id)]);continue;}
+  if(payload?.ok===false&&(err===429||err>=500)&&row.attempts<2){const delay=Math.max(900000,Math.min(86400000,Number(payload?.parameters?.retry_after||0)*1000||0));await q(db,"UPDATE notify_outbox SET status='pending',next_at=? WHERE id=?",Date.now()+delay,row.id).run();}
+  else await q(db,"UPDATE notify_outbox SET status='failed' WHERE id=?",row.id).run();
+ }
+}
+async function pollVacancies(env){
+ if(!env.DB||!env.BOT_TOKEN||!/^\d+$/.test(String(env.ADMIN_ID||'').trim()))throw Error('notify_not_configured');
+ const admin=String(env.ADMIN_ID).trim();await notifySchema(env.DB);
+ // A temporary source outage must not erase seen IDs or block previously queued messages.
+ try{await enqueueVacancies(env.DB,await loadNotificationCatalog(),admin);}catch{console.warn('Vacancy catalog check failed');}
+ await deliverVacancies(env,admin);
+}
+
 export default {async scheduled(event,env){
+ if(event.cron===VACANCY_CRON){await pollVacancies(env);return;}
  if(event.cron!==REPORT_CRON)return;
  await sendReport(env,reportDate(event.scheduledTime));
 },async fetch(req,env){
@@ -123,7 +218,7 @@ export default {async scheduled(event,env){
  if(!env.DB||!env.BOT_TOKEN||!env.ADMIN_ID||!env.ANALYTICS_KEY)return reply({error:'not_configured'},503);
  const route=new URL(req.url).pathname;
  try{
-  if(!['/session','/consent','/click','/found','/stats','/event','/report-test'].includes(route))return reply({error:'not_found'},404);
+  if(!['/session','/consent','/click','/found','/stats','/event','/report-test','/notify-status','/notify-subscribe'].includes(route))return reply({error:'not_found'},404);
   if(Number(req.headers.get('Content-Length')||0)>20000)return reply({error:'size'},413);
   const raw=await req.text();if(raw.length>20000)return reply({error:'size'},413);
   let body;try{body=JSON.parse(raw);}catch{return reply({error:'json'},400);}
@@ -134,6 +229,20 @@ export default {async scheduled(event,env){
   if(route==='/report-test'){
    if(!admin)return reply({error:'forbidden'},403);
    try{return reply(await sendReport(env,day(),true));}catch{return reply({error:'report_failed'},502);}
+  }
+  if(route==='/notify-status'||route==='/notify-subscribe'){
+   await notifySchema(env.DB);
+   if(admin)return reply({enabled:true,admin:true,country:'',region:'',category:'',experience:'',paid:false});
+   if(route==='/notify-status'){
+    const sub=await q(env.DB,'SELECT country,region,category,experience,paid FROM notify_subscribers WHERE chat_id=?',telegramId).first();
+    return reply(sub?{...sub,paid:!!sub.paid,enabled:true}:{enabled:false});
+   }
+   if(typeof body.enabled!=='boolean')return reply({error:'invalid'},400);
+   if(!body.enabled){await env.DB.batch([q(env.DB,'DELETE FROM notify_subscribers WHERE chat_id=?',telegramId),q(env.DB,'DELETE FROM notify_outbox WHERE chat_id=?',telegramId)]);return reply({enabled:false});}
+   const prefs=normalizeSubscription(body);if(!prefs)return reply({error:'invalid_filters'},400);
+   // Explicit subscription only; identity comes solely from verified Telegram initData.
+   await env.DB.batch([q(env.DB,'INSERT INTO notify_subscribers(chat_id,country,region,category,experience,paid,consent_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(chat_id) DO UPDATE SET country=excluded.country,region=excluded.region,category=excluded.category,experience=excluded.experience,paid=excluded.paid,consent_at=excluded.consent_at',telegramId,prefs.country,prefs.region,prefs.category,prefs.experience,prefs.paid,Date.now()),q(env.DB,"DELETE FROM notify_outbox WHERE chat_id=? AND status='pending'",telegramId)]);
+   return reply({...prefs,paid:!!prefs.paid,enabled:true});
   }
   // Aggregate events: authenticate transiently, but never store a user identifier in these tables.
   if(route==='/event'){
