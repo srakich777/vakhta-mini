@@ -52,16 +52,21 @@ async function stats(db,today,days=30){
  q(db,'SELECT day,count(*) AS n FROM activity WHERE day>=? GROUP BY day ORDER BY day',month)
  ]);
  const since=ago(today,days-1);
- const [events,series,employers,uniqueRange,uniqueToday,uniqueAll]=await db.batch([
+ const [events,series,employers,uniqueRange,uniqueToday,uniqueAll,metricSeries]=await db.batch([
  q(db,'SELECT kind,sum(n) AS n FROM aggregate_daily WHERE day>=? GROUP BY kind',since),
  q(db,"SELECT day,n FROM aggregate_daily WHERE kind='open' AND day>=? ORDER BY day",since),
  q(db,"SELECT company,sum(CASE WHEN kind='view' THEN n ELSE 0 END) AS views,sum(CASE WHEN kind='apply' THEN n ELSE 0 END) AS applies FROM aggregate_employer WHERE day>=? GROUP BY company ORDER BY views DESC,applies DESC LIMIT 10",since),
  q(db,'SELECT bucket,max(rank) AS rank FROM aggregate_unique WHERE day>=? AND day<=? GROUP BY bucket',since,today),
  q(db,'SELECT bucket,rank FROM aggregate_unique WHERE day=?',today),
- q(db,"SELECT bucket,rank FROM aggregate_unique WHERE day='all'")
+ q(db,"SELECT bucket,rank FROM aggregate_unique WHERE day='all'"),
+ q(db,"SELECT day,kind,n FROM aggregate_daily WHERE day>=? AND day<=? ORDER BY day",since,today)
  ]);
+ // Query each day's sketch via grouped D1 batch: at most 30 small result sets.
+ const calendar=Array.from({length:days},(_,i)=>ago(today,days-1-i));
+ const dailySketches=await db.batch(calendar.map(d=>q(db,'SELECT bucket,rank FROM aggregate_unique WHERE day=?',d)));
+ const dailyUnique=calendar.map((day,i)=>({day,n:estimateUnique(dailySketches[i].results)}));
  const aggregate={open:0,view:0,apply:0};for(const row of events.results)if(Object.hasOwn(aggregate,row.kind))aggregate[row.kind]=row.n;
- return {total:total.results[0].n,activeToday:active.results[0].n,newUsers:newUsers.results[0],clicks:clicks.results[0].n,found:found.results[0].n,history:history.results,today,days,aggregate,aggregateHistory:series.results,employers:employers.results,unique:{period:estimateUnique(uniqueRange.results),today:estimateUnique(uniqueToday.results),all:estimateUnique(uniqueAll.results)}};
+ return {total:total.results[0].n,activeToday:active.results[0].n,newUsers:newUsers.results[0],clicks:clicks.results[0].n,found:found.results[0].n,history:history.results,today,days,aggregate,aggregateHistory:series.results,metricHistory:{open:series.results,view:metricSeries.results.filter(r=>r.kind==='view').map(({day,n})=>({day,n})),apply:metricSeries.results.filter(r=>r.kind==='apply').map(({day,n})=>({day,n})),unique:dailyUnique},employers:employers.results,unique:{period:estimateUnique(uniqueRange.results),today:estimateUnique(uniqueToday.results),all:estimateUnique(uniqueAll.results)}};
 }
 export default {async fetch(req,env){
  if(req.headers.get('Origin')!==ORIGIN)return reply({error:'origin'},403);
