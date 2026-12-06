@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHmac,webcrypto} from 'node:crypto';
-import worker,{authenticate,sketchRegister,estimateUnique,reportDate,makeReport} from './worker.mjs';
+import worker,{authenticate,sketchRegister,estimateUnique,reportDate,makeReport,normalizeSubscription,notificationCatalog,vacancyMessage} from './worker.mjs';
 if(!globalThis.crypto)globalThis.crypto=webcrypto;
 const token='123456:TEST_TOKEN_NOT_REAL',now=Math.floor(Date.now()/1000);
 function signed(id,date=now){
@@ -56,4 +56,23 @@ test('report correctly separates period and lifetime metrics',async()=>{
  const db={prepare(){return {bind(){return {};}}},async batch(){return [{results:[{kind:'open',n:10},{kind:'apply',n:3}]},{results:[{bucket:12,rank:3}]},{results:[{n:2}]},{results:[{company:'Test',n:5}]}];}};
  const msg=await makeReport(db,'2026-12-06');
  assert.match(msg,/06.12.2026/);assert.match(msg,/Запусков: 10/);assert.match(msg,/Просмотров вакансий: 0/);assert.match(msg,/Переходов к отклику: 3/);assert.match(msg,/Test/);
+});
+
+test('subscription filters are validated',()=>{
+ assert.deepEqual(normalizeSubscription({country:'Россия',region:'',category:'practice',experience:'entry',paid:true}),{country:'Россия',region:'',category:'practice',experience:'entry',paid:1});
+ assert.equal(normalizeSubscription({category:'invalid',paid:false}),null);
+ assert.equal(normalizeSubscription({paid:'true'}),null);
+});
+const live={id:'tracker-test',title:'Практика',company:'Компания',country:'Россия',region:'ЯНАО',status:'unconfirmed',experienceLevel:'entry',compensationStatus:'paid'};
+test('notification catalog excludes demo and rejects duplicate live IDs',()=>{
+ const rows=notificationCatalog({schemaVersion:1,items:[live,{...live,demo:true}]});
+ assert.equal(rows.length,1);assert.equal(rows[0].paid,1);
+ assert.throws(()=>notificationCatalog({schemaVersion:1,items:[live,live]}));
+ assert.throws(()=>notificationCatalog({schemaVersion:1,items:[]}));
+});
+test('digest preserves unconfirmed practice distinction and limits length',()=>{
+ const rows=notificationCatalog({schemaVersion:1,items:[live]});
+ assert.match(vacancyMessage(rows),/без подтверждения бригады/);
+ assert.match(vacancyMessage(rows),/Новых в каталоге: 1/);
+ assert.ok(vacancyMessage(Array(100).fill(rows[0])).length<=3900);
 });
