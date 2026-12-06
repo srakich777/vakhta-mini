@@ -98,3 +98,6 @@
 @media(prefers-reduced-motion:reduce){.analytics-bar-track i{transition:none}}
 
 .notify-field{display:grid;gap:6px;color:var(--muted);font-size:12px}.notify-field select{width:100%;min-height:44px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:8px;font:inherit}.notify-check{display:flex;align-items:center;gap:8px;font-size:13px}.notify-check input{width:19px;height:19px;accent-color:var(--accent)}
+
+/* v0.10.2: accessible notification shortcut in header */
+.top{gap:10px}.top .brand{min-width:0}.top-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}.notify-top{width:44px;height:44px;flex-shrink:0;color:var(--accent);transition:background .16s,transform .16s}.notify-top:active{transform:scale(.94);background:var(--bg)}@media(max-width:350px){.top-actions{gap:6px}.top-actions .mode{font-size:10px}}
