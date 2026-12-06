@@ -96,3 +96,5 @@
 .analytics-employer-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px;margin-bottom:6px;font-size:12px}
 .analytics-employer-head span{font-size:11px;color:var(--muted)}
 @media(prefers-reduced-motion:reduce){.analytics-bar-track i{transition:none}}
+
+.notify-field{display:grid;gap:6px;color:var(--muted);font-size:12px}.notify-field select{width:100%;min-height:44px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:8px;font:inherit}.notify-check{display:flex;align-items:center;gap:8px;font-size:13px}.notify-check input{width:19px;height:19px;accent-color:var(--accent)}
