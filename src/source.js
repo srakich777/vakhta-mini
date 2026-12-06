@@ -1,5 +1,5 @@
 import {config} from './config.js';
-import {normalizeCatalog,safeUrl} from './model.js?v=050';
+import {normalizeCatalog,safeUrl} from './model.js?v=070';
 const snapshotUrl=new URL('../data/catalog.json',import.meta.url);
 const feedConfigUrl=new URL('../data/feed.json',import.meta.url);
 export function validDate(v){if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(v+'T00:00:00Z');return Number.isFinite(+d)&&d.toISOString().slice(0,10)===v;}
