@@ -61,3 +61,19 @@
 .chips .chipdot{flex:0 0 7px}
 .chips .chip-label{min-width:0;overflow-wrap:anywhere}
 @media(max-width:350px){.chips .chip{padding:9px 6px;font-size:11px}}
+
+/* v0.9.0: private owner analytics, only activated after backend authentication. */
+.analytics-controls{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0}
+.analytics-controls .secondary{min-height:44px;padding:8px 14px}
+.analytics-dialog .sheet{display:flex;flex-direction:column;gap:12px}
+.analytics-dialog .detail-top{margin:0}.analytics-dialog h2{margin:4px 0;font-size:23px}
+.analytics-dialog p{margin:0;font-size:13px}
+.analytics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.analytics-cell{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}
+.analytics-cell strong{display:block;color:var(--accent);font-size:25px;font-variant-numeric:tabular-nums}
+.analytics-cell small{display:block;line-height:1.35;color:var(--muted);font-size:11px}
+.analytics-chart{display:grid;gap:6px;max-height:300px;overflow:auto}
+.analytics-row{display:grid;grid-template-columns:42px minmax(0,1fr) 32px;gap:8px;align-items:center;font-size:11px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.analytics-row span:last-child{text-align:right}
+.analytics-track{height:8px;border-radius:20px;overflow:hidden;background:var(--bg)}
+.analytics-track i{height:100%;display:block;border-radius:20px;background:var(--accent)}
