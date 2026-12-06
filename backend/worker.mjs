@@ -26,6 +26,21 @@ const day=()=>new Date(Date.now()+3*3600000).toISOString().slice(0,10);
 const ago=(today,n)=>new Date(Date.parse(today+'T00:00:00Z')-n*86400000).toISOString().slice(0,10);
 const q=(db,sql,...args)=>db.prepare(sql).bind(...args);
 async function touch(db,id,today){await db.batch([q(db,'UPDATE users SET last_day=? WHERE uid=?',today,id),q(db,'INSERT OR IGNORE INTO activity(uid,day) SELECT uid,? FROM users WHERE uid=?',today,id)]);}
+// HyperLogLog: store only aggregate register maxima, never per-account hashes.
+const HLL_BITS=12,HLL_SIZE=1<<HLL_BITS;
+export function sketchRegister(bytes){
+ const bucket=(bytes[0]<<4)|(bytes[1]>>>4);
+ let rank=1;for(let bit=HLL_BITS;bit<bytes.length*8;bit++){if(bytes[bit>>>3]&(128>>(bit&7)))break;rank++;}
+ return {bucket,rank};
+}
+export function estimateUnique(rows){
+ const regs=new Uint8Array(HLL_SIZE);
+ for(const row of rows)if(Number.isInteger(row.bucket)&&row.bucket>=0&&row.bucket<HLL_SIZE&&Number.isInteger(row.rank)&&row.rank>0&&row.rank<=245)regs[row.bucket]=Math.max(regs[row.bucket],row.rank);
+ let zeros=0,sum=0;for(const r of regs){if(!r)zeros++;sum+=2**(-r);}
+ let estimate=(0.7213/(1+1.079/HLL_SIZE))*HLL_SIZE*HLL_SIZE/sum;
+ if(zeros&&estimate<=2.5*HLL_SIZE)estimate=HLL_SIZE*Math.log(HLL_SIZE/zeros);
+ return Math.max(0,Math.round(estimate));
+}
 async function stats(db,today,days=30){
  const week=ago(today,6),month=ago(today,29);
  const [total,active,newUsers,clicks,found,history]=await db.batch([
@@ -37,13 +52,16 @@ async function stats(db,today,days=30){
  q(db,'SELECT day,count(*) AS n FROM activity WHERE day>=? GROUP BY day ORDER BY day',month)
  ]);
  const since=ago(today,days-1);
- const [events,series,employers]=await db.batch([
+ const [events,series,employers,uniqueRange,uniqueToday,uniqueAll]=await db.batch([
  q(db,'SELECT kind,sum(n) AS n FROM aggregate_daily WHERE day>=? GROUP BY kind',since),
  q(db,"SELECT day,n FROM aggregate_daily WHERE kind='open' AND day>=? ORDER BY day",since),
- q(db,"SELECT company,sum(CASE WHEN kind='view' THEN n ELSE 0 END) AS views,sum(CASE WHEN kind='apply' THEN n ELSE 0 END) AS applies FROM aggregate_employer WHERE day>=? GROUP BY company ORDER BY views DESC,applies DESC LIMIT 10",since)
+ q(db,"SELECT company,sum(CASE WHEN kind='view' THEN n ELSE 0 END) AS views,sum(CASE WHEN kind='apply' THEN n ELSE 0 END) AS applies FROM aggregate_employer WHERE day>=? GROUP BY company ORDER BY views DESC,applies DESC LIMIT 10",since),
+ q(db,'SELECT bucket,max(rank) AS rank FROM aggregate_unique WHERE day>=? AND day<=? GROUP BY bucket',since,today),
+ q(db,'SELECT bucket,rank FROM aggregate_unique WHERE day=?',today),
+ q(db,"SELECT bucket,rank FROM aggregate_unique WHERE day='all'")
  ]);
  const aggregate={open:0,view:0,apply:0};for(const row of events.results)if(Object.hasOwn(aggregate,row.kind))aggregate[row.kind]=row.n;
- return {total:total.results[0].n,activeToday:active.results[0].n,newUsers:newUsers.results[0],clicks:clicks.results[0].n,found:found.results[0].n,history:history.results,today,days,aggregate,aggregateHistory:series.results,employers:employers.results};
+ return {total:total.results[0].n,activeToday:active.results[0].n,newUsers:newUsers.results[0],clicks:clicks.results[0].n,found:found.results[0].n,history:history.results,today,days,aggregate,aggregateHistory:series.results,employers:employers.results,unique:{period:estimateUnique(uniqueRange.results),today:estimateUnique(uniqueToday.results),all:estimateUnique(uniqueAll.results)}};
 }
 export default {async fetch(req,env){
  if(req.headers.get('Origin')!==ORIGIN)return reply({error:'origin'},403);
@@ -67,6 +85,11 @@ export default {async fetch(req,env){
    if(kind!=='open'&&(!company||company.length>180||/[\u0000-\u001f\u007f]/.test(company)))return reply({error:'invalid_company'},400);
    const today=day(),db=env.DB;
    const statements=[q(db,'INSERT INTO aggregate_daily(day,kind,n) VALUES(?,?,1) ON CONFLICT(day,kind) DO UPDATE SET n=n+1',today,kind)];
+   if(kind==='open'){
+    const hash=new Uint8Array(await sign(await key(enc.encode(env.ANALYTICS_KEY)),'vakhta-hll-v1:'+telegramId));
+    const {bucket,rank}=sketchRegister(hash);
+    for(const period of [today,'all'])statements.push(q(db,'INSERT INTO aggregate_unique(day,bucket,rank) VALUES(?,?,?) ON CONFLICT(day,bucket) DO UPDATE SET rank=max(rank,excluded.rank)',period,bucket,rank));
+   }
    if(kind!=='open')statements.push(q(db,'INSERT INTO aggregate_employer(day,company,kind,n) VALUES(?,?,?,1) ON CONFLICT(day,company,kind) DO UPDATE SET n=n+1',today,company,kind));
    await db.batch(statements);return reply({ok:true});
   }
