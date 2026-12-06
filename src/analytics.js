@@ -41,8 +41,27 @@ function privacy(){
  }
 }
 
-let catalogProvider=()=>[],notifyRevision=0,notifyAttentionPlayed=false;
-function updateNotifyTop(data,animate=false){
+let catalogProvider=()=>[],notifyRevision=0,attentionTimer=0,attentionInvited=false;
+function stopNotifyAttention(){
+ clearTimeout(attentionTimer);attentionTimer=0;
+ document.querySelector('#notify-top')?.classList.remove('notify-attention');
+}
+function attentionVisible(b){
+ if(!b||b.hidden||document.hidden||document.querySelector('#launch-screen')||document.querySelector('dialog[open]'))return false;
+ const rect=b.getBoundingClientRect();return rect.width>0&&rect.height>0&&rect.bottom>0&&rect.top<window.innerHeight;
+}
+function scheduleNotifyAttention(delay=1000){
+ stopNotifyAttention();
+ if(!attentionInvited||session?.admin||document.hidden||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+ attentionTimer=setTimeout(()=>{
+  attentionTimer=0;const b=document.querySelector('#notify-top');
+  if(!attentionInvited||session?.admin||document.hidden)return;
+  if(!attentionVisible(b)){scheduleNotifyAttention(1000);return;}
+  b.classList.remove('notify-attention');void b.offsetWidth;b.classList.add('notify-attention');
+  attentionTimer=setTimeout(()=>scheduleNotifyAttention(0),30000);
+ },delay);
+}
+function updateNotifyTop(data){
  const b=document.querySelector('#notify-top');if(!b)return;
  const invite=data?.enabled===false&&!session?.admin;
  const active=data?.enabled===true;
@@ -51,17 +70,13 @@ function updateNotifyTop(data,animate=false){
  b.querySelector('.notify-label').hidden=!invite;
  const label=invite?'Подписаться на вакансии':active?'Настройки уведомлений':'Уведомления о вакансиях';
  b.setAttribute('aria-label',label);b.title=label;
- if(!invite)b.classList.remove('notify-attention');
- if(invite&&animate&&!notifyAttentionPlayed){
-  notifyAttentionPlayed=true;
-  const seenKey='vakhta-mini:notify-intro:v1';
-  let seen=false;try{seen=localStorage.getItem(seenKey)==='1';if(!seen)localStorage.setItem(seenKey,'1');}catch{}
-  if(!seen)b.classList.add('notify-attention');
- }
+ const changed=attentionInvited!==invite;attentionInvited=invite;
+ if(!invite)stopNotifyAttention();
+ else if(changed&&!document.querySelector('#launch-screen'))scheduleNotifyAttention();
 }
 async function refreshNotifyTop(){
  const rev=++notifyRevision;
- try{const data=await api('/notify-status');if(rev===notifyRevision)updateNotifyTop(data,true);}catch{/* Unknown state: keep neutral bell, never guess subscription. */}
+ try{const data=await api('/notify-status');if(rev===notifyRevision)updateNotifyTop(data);}catch{/* Unknown state: keep neutral bell, never guess subscription. */}
 }
 function choice(label,options,value){
  const wrap=el('label','notify-field'),select=el('select','');
@@ -71,9 +86,9 @@ function choice(label,options,value){
  select.value=value||'';return {wrap,select};
 }
 async function notifications(){
- const box=sheet('Уведомления');const status=el('p','analytics-status','Загрузка…');box.append(status);
+ stopNotifyAttention();const box=sheet('Уведомления');const status=el('p','analytics-status','Загрузка…');box.append(status);
  let data;const rev=++notifyRevision;
- try{data=await api('/notify-status');if(rev===notifyRevision)updateNotifyTop(data,true);}catch{status.textContent='Уведомления пока недоступны. Проверьте обновление приложения.';return;}
+ try{data=await api('/notify-status');if(rev===notifyRevision)updateNotifyTop(data);}catch{status.textContent='Уведомления пока недоступны. Проверьте обновление приложения.';return;}
  if(!dialog.open||!box.isConnected)return;
  if(data.admin){status.textContent='Вам как владельцу приходят все новые предложения без фильтров. Отчёт по статистике остаётся отдельным сообщением в 09:00 МСК.';return;}
  status.textContent=data.enabled?'Подписка включена.':'Подписка выключена.';
@@ -171,9 +186,16 @@ export async function initAnalytics(endpoint,provider=()=>[]){
  const footer=document.querySelector('.footer');if(!footer)return;
  const controls=el('div','analytics-controls');privacyButton=button('Конфиденциальность',privacy);adminButton=button('Статистика',()=>showStats());privacyButton.hidden=true;adminButton.hidden=true;controls.append(privacyButton,adminButton);footer.after(controls);
  dialog=el('dialog','analytics-dialog');dialog.setAttribute('aria-label','Статистика и конфиденциальность');document.querySelector('#app').append(dialog);
- dialog.addEventListener('close',()=>{document.body.classList.remove('dialog-open');setBack(null);});
+ dialog.addEventListener('close',()=>{document.body.classList.remove('dialog-open');setBack(null);if(attentionInvited)scheduleNotifyAttention(1000);});
  dialog.addEventListener('click',e=>{if(e.target===dialog)close();});sync();
- const notifyTop=document.querySelector('#notify-top');if(notifyTop){notifyTop.onclick=()=>{notifyTop.classList.remove('notify-attention');void notifications();};notifyTop.hidden=false;if(session.admin)updateNotifyTop({enabled:true});else void refreshNotifyTop();}
+ const notifyTop=document.querySelector('#notify-top');if(notifyTop){
+ notifyTop.onclick=()=>void notifications();notifyTop.hidden=false;
+ window.addEventListener('vakhta:launch-finished',()=>{if(attentionInvited)scheduleNotifyAttention();});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopNotifyAttention();else if(attentionInvited&&!document.querySelector('#launch-screen'))scheduleNotifyAttention();});
+ window.addEventListener('pagehide',stopNotifyAttention);
+ window.addEventListener('pageshow',()=>{if(attentionInvited&&!document.querySelector('#launch-screen'))scheduleNotifyAttention();});
+ if(session.admin)updateNotifyTop({enabled:true});else void refreshNotifyTop();
+ }
  }catch{session=null;/* Analytics must never interrupt the catalog. */}
 }
 export function recordView(company){aggregateEvent('view',company);}
