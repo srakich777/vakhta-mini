@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHmac,webcrypto} from 'node:crypto';
-import worker,{authenticate,sketchRegister,estimateUnique,reportDate,makeReport,normalizeSubscription,notificationCatalog,vacancyMessage} from './worker.mjs';
+import worker,{authenticate,sketchRegister,estimateUnique,reportDate,makeReport,normalizeSubscription,notificationCatalog,vacancyMessage,fetchNoRedirect} from './worker.mjs';
 if(!globalThis.crypto)globalThis.crypto=webcrypto;
 const token='123456:TEST_TOKEN_NOT_REAL',now=Math.floor(Date.now()/1000);
 function signed(id,date=now){
@@ -75,4 +75,13 @@ test('digest preserves unconfirmed practice distinction and limits length',()=>{
  assert.match(vacancyMessage(rows),/без подтверждения бригады/);
  assert.match(vacancyMessage(rows),/Новых в каталоге: 1/);
  assert.ok(vacancyMessage(Array(100).fill(rows[0])).length<=3900);
+});
+
+test('outbound fetch uses compatible manual redirect and rejects redirects',async()=>{
+ let calls=0;
+ const fake=async(url,options)=>{calls++;assert.equal(options.redirect,'manual');return new Response(null,{status:302,headers:{Location:'https://example.invalid'}});};
+ await assert.rejects(fetchNoRedirect('https://example.test',{redirect:'error'},fake),/upstream_redirect/);
+ assert.equal(calls,1);
+ const res=await fetchNoRedirect('https://example.test',{},async()=>new Response('ok'));
+ assert.equal(await res.text(),'ok');
 });

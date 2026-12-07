@@ -87,6 +87,13 @@ export async function makeReport(db,date,test=false){
  ...(top.results.length?['','Популярные работодатели:',...top.results.map((r,i)=>(i+1)+'. '+r.company+' — '+r.n)]:[]),
  '', 'Уникальные аккаунты — приблизительная оценка.'].join('\n');
 }
+// Compatible with earlier Workers runtimes: never follow redirects containing a bot token.
+function safeErrorType(e){return ['TypeError','TimeoutError','AbortError','SyntaxError','Error'].includes(e?.name)?e.name:'OtherError';}
+export async function fetchNoRedirect(url,options={},send=fetch){
+ const res=await send(url,{...options,redirect:'manual'});
+ if(res.status>=300&&res.status<400)throw Error('upstream_redirect');
+ return res;
+}
 async function sendReport(env,date,test=false,send=fetch){
  if(!env.DB||!env.BOT_TOKEN||!/^\d+$/.test(String(env.ADMIN_ID||'').trim()))throw Error('report_not_configured');
  const message=await makeReport(env.DB,date,test);
@@ -94,17 +101,23 @@ async function sendReport(env,date,test=false,send=fetch){
  await db.prepare('CREATE TABLE IF NOT EXISTS report_delivery (report_key TEXT PRIMARY KEY, status TEXT NOT NULL, created_at INTEGER NOT NULL)').run();
  // Atomic reservation prevents concurrent deliveries and repeated test taps.
  const claim=await q(db,"INSERT OR IGNORE INTO report_delivery(report_key,status,created_at) VALUES(?,'sending',?)",reportKey,Date.now()).run();
- if(claim.meta.changes!==1)return {ok:true,duplicate:true};
+ if(claim.meta.changes!==1){
+  const previous=await q(db,'SELECT status FROM report_delivery WHERE report_key=?',reportKey).first();
+  if(previous?.status!=='sent')throw Error('report_previous_'+(previous?.status==='unknown'?'unknown':'pending'));
+  return {ok:true,duplicate:true};
+ }
  let response,payload;
  try{
-  response=await send('https://api.telegram.org/bot'+env.BOT_TOKEN+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:String(env.ADMIN_ID).trim(),text:message}),signal:AbortSignal.timeout(10000),redirect:'error'});
+  response=await fetchNoRedirect('https://api.telegram.org/bot'+env.BOT_TOKEN+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:String(env.ADMIN_ID).trim(),text:message}),signal:AbortSignal.timeout(10000)},send);
   payload=await response.json();
- }catch{
+ }catch(e){
+  console.warn('Report transport failed',safeErrorType(e),e?.message==='upstream_redirect'?'redirect':'transport_or_decode');
   // Ambiguous delivery: do not automatically resend and risk duplicate messages.
   await q(db,"UPDATE report_delivery SET status='unknown' WHERE report_key=?",reportKey).run();
   throw Error('telegram_delivery_unknown');
  }
  if(!response.ok||payload?.ok!==true){
+  console.warn('Report Telegram rejection',response.status,Number(payload?.error_code)||0);
   // Explicit Telegram rejection permits a later retry; never log token or body.
   if(payload?.ok===false)await q(db,'DELETE FROM report_delivery WHERE report_key=?',reportKey).run();
   else await q(db,"UPDATE report_delivery SET status='unknown' WHERE report_key=?",reportKey).run();
@@ -146,8 +159,8 @@ export function notificationCatalog(data){
  if(!out.length)throw Error('catalog_empty');return out;
 }
 async function loadNotificationCatalog(){
- const res=await fetch(CATALOG_URL,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000),headers:{Accept:'application/json'}});
- if(!res.ok)throw Error('catalog_http');const raw=await res.text();if(raw.length>2000000)throw Error('catalog_size');return notificationCatalog(JSON.parse(raw));
+ const res=await fetchNoRedirect(CATALOG_URL,{headers:{Accept:'application/json','Cache-Control':'no-cache'},signal:AbortSignal.timeout(10000)});
+ if(!res.ok){console.warn('Catalog HTTP status',res.status);throw Error('catalog_http');}const raw=await res.text();if(raw.length>2000000)throw Error('catalog_size');return notificationCatalog(JSON.parse(raw));
 }
 async function enqueueVacancies(db,items,admin){
  const json=JSON.stringify(items),now=Date.now();
@@ -189,11 +202,11 @@ async function deliverVacancies(env,admin){
   if(claim.meta.changes!==1)continue;
   let res,payload;
   try{
-   res=await fetch('https://api.telegram.org/bot'+env.BOT_TOKEN+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:row.chat_id,text:vacancyMessage(JSON.parse(row.payload)),link_preview_options:{is_disabled:true},reply_markup:{inline_keyboard:[[{text:'Открыть Вахту',web_app:{url:MINI_URL}}]]}}),signal:AbortSignal.timeout(10000),redirect:'error'});
+   res=await fetchNoRedirect('https://api.telegram.org/bot'+env.BOT_TOKEN+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:row.chat_id,text:vacancyMessage(JSON.parse(row.payload)),link_preview_options:{is_disabled:true},reply_markup:{inline_keyboard:[[{text:'Открыть Вахту',web_app:{url:MINI_URL}}]]}}),signal:AbortSignal.timeout(10000)});
    payload=await res.json();
-  }catch{await q(db,"UPDATE notify_outbox SET status='unknown' WHERE id=?",row.id).run();continue;}
+  }catch(e){console.warn('Vacancy transport failed',safeErrorType(e),e?.message==='upstream_redirect'?'redirect':'transport_or_decode');await q(db,"UPDATE notify_outbox SET status='unknown' WHERE id=?",row.id).run();continue;}
   if(res.ok&&payload?.ok===true){await q(db,'DELETE FROM notify_outbox WHERE id=?',row.id).run();continue;}
-  const err=Number(payload?.error_code||res.status);
+  const err=Number(payload?.error_code||res.status);console.warn('Vacancy Telegram rejection',res.status,err);
   if(payload?.ok===false&&(err===403||(err===400&&/chat not found/i.test(String(payload?.description||''))))&&row.chat_id!==admin){await db.batch([q(db,'DELETE FROM notify_subscribers WHERE chat_id=?',row.chat_id),q(db,'DELETE FROM notify_outbox WHERE chat_id=?',row.chat_id)]);continue;}
   if(payload?.ok===false&&(err===429||err>=500)&&row.attempts<2){const delay=Math.max(900000,Math.min(86400000,Number(payload?.parameters?.retry_after||0)*1000||0));await q(db,"UPDATE notify_outbox SET status='pending',next_at=? WHERE id=?",Date.now()+delay,row.id).run();}
   else await q(db,"UPDATE notify_outbox SET status='failed' WHERE id=?",row.id).run();
@@ -203,7 +216,9 @@ async function pollVacancies(env){
  if(!env.DB||!env.BOT_TOKEN||!/^\d+$/.test(String(env.ADMIN_ID||'').trim()))throw Error('notify_not_configured');
  const admin=String(env.ADMIN_ID).trim();await notifySchema(env.DB);
  // A temporary source outage must not erase seen IDs or block previously queued messages.
- try{await enqueueVacancies(env.DB,await loadNotificationCatalog(),admin);}catch{console.warn('Vacancy catalog check failed');}
+ let items;
+ try{items=await loadNotificationCatalog();}catch(e){console.warn('Vacancy catalog fetch failed',safeErrorType(e),['catalog_http','catalog_size','catalog_invalid','catalog_empty','upstream_redirect'].includes(e?.message)?e.message:'transport_or_decode');}
+ if(items)try{await enqueueVacancies(env.DB,items,admin);console.info('Vacancy catalog checked',items.length);}catch(e){console.warn('Vacancy queue database failed',safeErrorType(e));}
  await deliverVacancies(env,admin);
 }
 
@@ -228,7 +243,7 @@ export default {async scheduled(event,env){
   if(route==='/stats')return admin?reply(await stats(env.DB,day(),body.days===7?7:30)):reply({error:'forbidden'},403);
   if(route==='/report-test'){
    if(!admin)return reply({error:'forbidden'},403);
-   try{return reply(await sendReport(env,day(),true));}catch{return reply({error:'report_failed'},502);}
+   try{return reply(await sendReport(env,day(),true));}catch(e){const code=['report_previous_unknown','report_previous_pending','telegram_delivery_unknown','telegram_rejected'].includes(e?.message)?e.message:'report_failed';console.warn('Report test failed',code);return reply({error:code},502);}
   }
   if(route==='/notify-status'||route==='/notify-subscribe'){
    await notifySchema(env.DB);
