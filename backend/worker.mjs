@@ -202,15 +202,24 @@ async function enqueueVacancies(db,items,admin){
  q(db,"INSERT OR IGNORE INTO notify_seen(id) SELECT json_extract(value,'$.id') FROM json_each(?)",json)
  ]);
 }
+const telegramEscape=value=>String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 export function vacancyMessage(items){
- const head=['🛢 Вахта · новые предложения','Новых в каталоге: '+items.length,''];
+ const head=['🛢 <b>Вахта · новые предложения</b>','Новых в каталоге: '+items.length];
  const counts=Object.keys(TYPES).map(k=>[k,items.filter(x=>x.status===k).length]).filter(x=>x[1]);
- for(const [k,n] of counts)head.push(TYPES[k]+': '+n);
- head.push('');
- for(const item of items.slice(0,5)){const v=salaryText(item.salary);head.push('• '+item.company+' — '+item.title+'\n'+item.country+' · '+item.region+'\n'+TYPES[item.status]+(v?'\n💰 '+v.amount+' · '+v.details:''));}
- if(items.length>5)head.push('Ещё предложений: '+(items.length-5));
- head.push('Откройте каталог, чтобы посмотреть условия.','Отписка: Вахта → Уведомления.');
- return head.join('\n').slice(0,3900);
+ for(const [k,n] of counts)head.push(telegramEscape(TYPES[k])+': '+n);
+ const blocks=[head.slice(0,2).join('\n'),head.slice(2).join('\n')].filter(Boolean);
+ const footer='Откройте каталог, чтобы посмотреть условия.\nОтписка: Вахта → Уведомления.';
+ let shown=0;
+ for(const item of items.slice(0,5)){
+  const v=salaryText(item.salary);
+  const block=['<b>'+telegramEscape(item.company)+'</b>',telegramEscape(item.title),'📍 '+telegramEscape(item.country)+' · '+telegramEscape(item.region),telegramEscape(TYPES[item.status]||'Предложение'),...(v?['💰 <b>'+telegramEscape(v.amount)+'</b>','   '+telegramEscape(v.details)]:[])].join('\n');
+  // Reserve space for the footer and omitted count; never cut an HTML tag or entity.
+  if([...blocks,block,footer].join('\n\n').length>3800)break;
+  blocks.push(block);shown++;
+ }
+ if(items.length>shown)blocks.push('Ещё предложений: '+(items.length-shown));
+ blocks.push(footer);
+ return blocks.join('\n\n');
 }
 async function deliverVacancies(env,admin){
  const db=env.DB,now=Date.now();
@@ -222,7 +231,7 @@ async function deliverVacancies(env,admin){
   if(claim.meta.changes!==1)continue;
   let res,payload;
   try{
-   res=await fetchNoRedirect('https://api.telegram.org/bot'+env.BOT_TOKEN+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:row.chat_id,text:vacancyMessage(JSON.parse(row.payload)),link_preview_options:{is_disabled:true},reply_markup:{inline_keyboard:[[{text:'Открыть Вахту',web_app:{url:MINI_URL}}]]}}),signal:AbortSignal.timeout(10000)});
+   res=await fetchNoRedirect('https://api.telegram.org/bot'+env.BOT_TOKEN+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:row.chat_id,text:vacancyMessage(JSON.parse(row.payload)),parse_mode:'HTML',link_preview_options:{is_disabled:true},reply_markup:{inline_keyboard:[[{text:'Открыть Вахту',web_app:{url:MINI_URL}}]]}}),signal:AbortSignal.timeout(10000)});
    payload=await res.json();
   }catch(e){console.warn('Vacancy transport failed',safeErrorType(e),e?.message==='upstream_redirect'?'redirect':'transport_or_decode');await q(db,"UPDATE notify_outbox SET status='unknown' WHERE id=?",row.id).run();continue;}
   if(res.ok&&payload?.ok===true){await q(db,'DELETE FROM notify_outbox WHERE id=?',row.id).run();continue;}
