@@ -138,6 +138,35 @@ function drawChart(container,series,today,days){
  const axis=el('div','analytics-axis');axis.append(el('span','',values[0].day.slice(8)+'.'+values[0].day.slice(5,7)),el('span','',values.at(-1).day.slice(8)+'.'+values.at(-1).day.slice(5,7)));
  container.append(plot,axis);
 }
+let notifyMetric='joins';
+const notifyLabels={category:{'':'Все предложения',practice:'Любая практика',confirmed:'Подтверждённая практика',unconfirmed:'Практика без подтверждения бригады',vacancy:'Вакансии помбура',adjacent:'Смежные вакансии'},experience:{'':'Любой опыт',none:'Без опыта',entry:'Начальный уровень',required:'Нужен опыт',unknown:'Не указано'}};
+async function showSubscriptionStats(container,days){
+ container.replaceChildren(el('p','analytics-note','Загрузка статистики подписок…'));
+ try{
+ const d=await api('/notify-stats',{days});if(!container.isConnected||!dialog.open)return;
+ container.replaceChildren();
+ const grid=el('div','analytics-grid');
+ for(const [label,n] of [['Активных подписчиков сейчас',d.active],['Подписок за период',d.totals.joins],['Отписок за период',d.totals.leaves],['Автоматически отключено',d.totals.blocked],['Сообщений принято Telegram',d.totals.sent],['Только оплачиваемая практика',d.filters.paid]]){
+ const cell=el('div','analytics-cell');cell.append(el('strong','',Number(n).toLocaleString('ru-RU')),el('small','',label));grid.append(cell);
+ }
+ container.append(grid);
+ const tracked=Math.max(1,Math.min(days,Math.floor((Date.parse(d.today+'T00:00:00Z')-Date.parse(d.started+'T00:00:00Z'))/86400000)+1));
+ container.append(el('p','analytics-note','История с '+d.started.split('-').reverse().join('.')+'. Доступно дней: '+tracked+' из '+days+'. Подписки и отписки — события, повторная подписка учитывается снова. Владелец исключён. Принято Telegram не означает прочитано.'));
+ const choices=el('div','analytics-metrics'),chart=el('div','analytics-unified-chart');
+ const metrics=[['joins','Подписки'],['leaves','Отписки'],['blocked','Отключения'],['sent','Отправки']];
+ function select(metric){notifyMetric=metric;for(const b of choices.children){const selected=b.dataset.metric===metric;b.className=selected?'primary':'secondary';b.setAttribute('aria-pressed',String(selected));}drawChart(chart,d.series.map(r=>({day:r.day,n:r[metric]})),d.today,tracked);}
+ for(const [key,label] of metrics){const b=button(label,()=>select(key));b.dataset.metric=key;choices.append(b);}
+ container.append(choices,chart);select(notifyMetric);
+ const filterGroups=[['Страны',d.filters.country,r=>r.label||'Все страны'],['Регионы',d.filters.region,r=>[r.country||'Все страны',r.label||'Все регионы'].join(' · ')],['Типы предложений',d.filters.category,r=>notifyLabels.category[r.label]??r.label],['Опыт',d.filters.experience,r=>notifyLabels.experience[r.label]??r.label]];
+ container.append(el('h3','','Популярные фильтры подписки'));
+ for(const [label,rows,format] of filterGroups){
+ const group=el('div','analytics-employers');group.append(el('strong','',label));
+ for(const r of rows){const row=el('div','analytics-employer'),head=el('div','analytics-employer-head');head.append(el('span','',format(r)),el('strong','',r.n));const track=el('div','analytics-track'),fill=el('i');fill.style.width=(100*r.n/Math.max(1,d.active))+'%';track.append(fill);row.append(head,track);group.append(row);}
+ if(!rows.length)group.append(el('p','analytics-note','Нет активных подписок.'));
+ container.append(group);
+ }
+ }catch{if(container.isConnected)container.replaceChildren(el('p','analytics-note','Статистика подписок недоступна. Обновите Worker до v0.11.1 и повторите.'),button('Повторить',()=>showSubscriptionStats(container,days)));}
+}
 async function showStats(days=statsDays){
  if(!session?.admin)return;
  statsDays=days===30?30:7;days=statsDays;
@@ -162,6 +191,7 @@ async function showStats(days=statsDays){
  for(const [key,label] of metrics){const b=button(label,()=>select(key));b.dataset.metric=key;b.disabled=!Array.isArray(available[key]);controls.append(b);}
  select(statsMetric);
  if(!data.metricHistory)box.append(el('p','analytics-note','Для остальных графиков требуется обновление кода Worker. Запуски и общие показатели уже доступны.'));
+ const subscriptions=el('div','analytics-subscriptions');box.append(el('h3','','Подписки на уведомления'),subscriptions);void showSubscriptionStats(subscriptions,days);
  box.append(el('h3','','Популярные работодатели'));
  const employers=el('div','analytics-employers'),maxViews=Math.max(1,...data.employers.map(e=>e.views));
  for(const employer of data.employers){const row=el('div','analytics-employer'),head=el('div','analytics-employer-head');head.append(el('strong','',employer.company),el('span','',employer.views+' просм. · '+employer.applies+' перех.'));const track=el('div','analytics-track'),fill=el('i');fill.style.width=(100*employer.views/maxViews)+'%';track.append(fill);row.append(head,track);employers.append(row);}
