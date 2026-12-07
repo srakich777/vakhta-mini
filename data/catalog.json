@@ -29,7 +29,8 @@
       "compensationStatus": "paid",
       "published": "",
       "certificates": [],
-      "experience": ""
+      "experience": "",
+      "salary": null
     },
     {
       "country": "Россия",
@@ -55,7 +56,8 @@
       "compensationStatus": "unknown",
       "published": "",
       "certificates": [],
-      "experience": ""
+      "experience": "",
+      "salary": null
     },
     {
       "country": "Россия",
@@ -83,7 +85,8 @@
       "certificates": [
         "Профессиональные удостоверения и допуски для практики на вахте (перечень зависит от профессии)"
       ],
-      "experience": ""
+      "experience": "",
+      "salary": null
     },
     {
       "country": "Россия",
@@ -115,7 +118,8 @@
         "Удостоверение по основной профессии с разрядом от 4-го",
         "Удостоверение по ГНВП"
       ],
-      "experience": ""
+      "experience": "",
+      "salary": null
     },
     {
       "country": "Россия",
@@ -145,7 +149,8 @@
       "compensationStatus": "paid",
       "published": "",
       "certificates": [],
-      "experience": ""
+      "experience": "",
+      "salary": null
     },
     {
       "country": "Россия",
@@ -176,7 +181,8 @@
       "certificates": [
         "Удостоверение по рабочей профессии, соответствующей специальности"
       ],
-      "experience": ""
+      "experience": "",
+      "salary": null
     },
     {
       "country": "Россия",
@@ -202,7 +208,8 @@
       "compensationStatus": "unknown",
       "published": "",
       "certificates": [],
-      "experience": ""
+      "experience": "",
+      "salary": null
     },
     {
       "country": "Россия",
@@ -230,7 +237,8 @@
       "compensationStatus": "paid",
       "published": "",
       "certificates": [],
-      "experience": "Опыт работы не требуется."
+      "experience": "Опыт работы не требуется.",
+      "salary": null
     },
     {
       "country": "Россия",
@@ -257,7 +265,8 @@
       "compensationStatus": "unknown",
       "published": "",
       "certificates": [],
-      "experience": "В анкете предусмотрен вариант «Опыта нет»."
+      "experience": "В анкете предусмотрен вариант «Опыта нет».",
+      "salary": null
     },
     {
       "country": "Катар",
@@ -285,7 +294,8 @@
       "compensationStatus": "unknown",
       "published": "2026-11-17",
       "certificates": [],
-      "experience": "Ранее пройденная стажировка, волонтёрство или учебные достижения — преимущество."
+      "experience": "Ранее пройденная стажировка, волонтёрство или учебные достижения — преимущество.",
+      "salary": null
     },
     {
       "country": "Саудовская Аравия",
@@ -312,7 +322,8 @@
       "compensationStatus": "paid",
       "published": "",
       "certificates": [],
-      "experience": ""
+      "experience": "",
+      "salary": null
     },
     {
       "country": "Кувейт",
@@ -339,7 +350,8 @@
       "compensationStatus": "paid",
       "published": "",
       "certificates": [],
-      "experience": ""
+      "experience": "",
+      "salary": null
     },
     {
       "country": "США",
@@ -367,7 +379,8 @@
       "compensationStatus": "paid",
       "published": "",
       "certificates": [],
-      "experience": ""
+      "experience": "",
+      "salary": null
     },
     {
       "country": "Россия",
@@ -396,7 +409,8 @@
       "certificates": [
         "Удостоверения по профессии (точный перечень и разряд не указаны)"
       ],
-      "experience": "Опыт работы не требуется."
+      "experience": "Опыт работы не требуется.",
+      "salary": null
     },
     {
       "country": "Россия",
@@ -430,7 +444,8 @@
         "Стропальщик",
         "ГНВП"
       ],
-      "experience": "Не менее двух лет работы согласно подробному тексту."
+      "experience": "Не менее двух лет работы согласно подробному тексту.",
+      "salary": null
     },
     {
       "country": "Россия",
@@ -456,7 +471,8 @@
       "compensationStatus": "stated",
       "published": "2026-11-12",
       "certificates": [],
-      "experience": "От 1 года."
+      "experience": "От 1 года.",
+      "salary": null
     },
     {
       "country": "Россия",
@@ -488,7 +504,8 @@
         "Помощник бурильщика ЭРБСНГ, 5-й разряд",
         "Стропальщик, 4-й разряд"
       ],
-      "experience": "Не менее года профильного опыта."
+      "experience": "Не менее года профильного опыта.",
+      "salary": null
     },
     {
       "country": "Россия",
@@ -518,7 +535,8 @@
       "certificates": [
         "Действующее удостоверение по квалификации помощника бурильщика"
       ],
-      "experience": "Не менее двух лет помощником бурильщика ЭиРБС или на аналогичной буровой должности."
+      "experience": "Не менее двух лет помощником бурильщика ЭиРБС или на аналогичной буровой должности.",
+      "salary": null
     },
     {
       "country": "Россия",
@@ -547,7 +565,18 @@
       "certificates": [
         "Квалификация помощника бурильщика ЭиРБС 6-го разряда"
       ],
-      "experience": "Подходит опыт стропальщиком, помощником бурильщика КРС или опыт помощником бурильщика ЭиРБС до одного года."
+      "experience": "Подходит опыт стропальщиком, помощником бурильщика КРС или опыт помощником бурильщика ЭиРБС до одного года.",
+      "salary": {
+        "min": 71000,
+        "max": 71000,
+        "currency": "RUB",
+        "period": "rotation",
+        "days": 15,
+        "tax": "net",
+        "sourceUrl": "https://energybase.ru/vacancy/1172486",
+        "verifiedAt": "2026-12-07",
+        "evidence": "Сумма из объявления или его индексированной копии, проверенной 07.12.2026"
+      }
     },
     {
       "country": "Россия",
@@ -577,7 +606,8 @@
       "certificates": [
         "Удостоверение помощника бурильщика ЭиРБС (второй), 5-й разряд"
       ],
-      "experience": "Не требуется."
+      "experience": "Не требуется.",
+      "salary": null
     },
     {
       "country": "Россия",
@@ -604,7 +634,8 @@
       "compensationStatus": "unknown",
       "published": "2026-11-09",
       "certificates": [],
-      "experience": "Опыт не требуется."
+      "experience": "Опыт не требуется.",
+      "salary": null
     },
     {
       "country": "Россия",
@@ -634,7 +665,17 @@
       "certificates": [
         "Удостоверение первого помощника бурильщика ЭиРБС"
       ],
-      "experience": "От одного года."
+      "experience": "От одного года.",
+      "salary": {
+        "min": null,
+        "max": 225052,
+        "currency": "RUB",
+        "period": "unknown",
+        "tax": "unknown",
+        "sourceUrl": "https://energybase.ru/vacancy/1173038",
+        "verifiedAt": "2026-12-06",
+        "evidence": "Сумма из сохранённого описания трекера; источник повторно не подтверждён"
+      }
     },
     {
       "country": "Россия",
@@ -671,7 +712,8 @@
         "Первая помощь",
         "ГНВП"
       ],
-      "experience": "В официальной форме не указан; в соответствующем объявлении Finder указан стаж от года."
+      "experience": "В официальной форме не указан; в соответствующем объявлении Finder указан стаж от года.",
+      "salary": null
     },
     {
       "country": "Россия",
@@ -701,7 +743,17 @@
       "certificates": [
         "Удостоверение второго помощника бурильщика ЭиРБС 5-го разряда"
       ],
-      "experience": "Опыт работы не требуется."
+      "experience": "Опыт работы не требуется.",
+      "salary": {
+        "min": 75000,
+        "max": 90000,
+        "currency": "RUB",
+        "period": "unknown",
+        "tax": "unknown",
+        "sourceUrl": "https://finder.work/vacancies/38220299",
+        "verifiedAt": "2026-12-07",
+        "evidence": "Сумма из объявления или его индексированной копии, проверенной 07.12.2026"
+      }
     },
     {
       "country": "Россия",
@@ -735,7 +787,8 @@
         "Удостоверение стропальщика 5-го разряда",
         "Действующее удостоверение по ГНВП"
       ],
-      "experience": "Опыт не требуется."
+      "experience": "Опыт не требуется.",
+      "salary": null
     },
     {
       "country": "Россия",
@@ -770,7 +823,8 @@
         "Работа на высоте, 2-я группа",
         "ГНВП"
       ],
-      "experience": "От 3 лет по профессии и в ЯНАО, опыт с верхним силовым приводом."
+      "experience": "От 3 лет по профессии и в ЯНАО, опыт с верхним силовым приводом.",
+      "salary": null
     },
     {
       "country": "Россия",
@@ -799,7 +853,8 @@
       "certificates": [
         "Документ о квалификации помощника бурильщика 5-го разряда"
       ],
-      "experience": "Требований к стажу нет."
+      "experience": "Требований к стажу нет.",
+      "salary": null
     },
     {
       "country": "Россия",
@@ -828,7 +883,8 @@
       "certificates": [
         "Документ о квалификации помощника бурильщика 5-го разряда"
       ],
-      "experience": "Стаж работы не требуется."
+      "experience": "Стаж работы не требуется.",
+      "salary": null
     },
     {
       "country": "Россия",
@@ -857,7 +913,8 @@
       "certificates": [
         "Документ о квалификации"
       ],
-      "experience": "Опыт работы не требуется."
+      "experience": "Опыт работы не требуется.",
+      "salary": null
     },
     {
       "country": "Россия",
@@ -886,7 +943,8 @@
       "certificates": [
         "Документ о квалификации"
       ],
-      "experience": "Опыт не требуется."
+      "experience": "Опыт не требуется.",
+      "salary": null
     },
     {
       "country": "Россия",
@@ -916,7 +974,17 @@
       "certificates": [
         "Удостоверение помощника бурильщика ЭиРБС"
       ],
-      "experience": "От 1 года."
+      "experience": "От 1 года.",
+      "salary": {
+        "min": 108000,
+        "max": 112000,
+        "currency": "RUB",
+        "period": "unknown",
+        "tax": "unknown",
+        "sourceUrl": "https://finder.work/vacancies/38106487",
+        "verifiedAt": "2026-12-07",
+        "evidence": "Сумма из объявления или его индексированной копии, проверенной 07.12.2026"
+      }
     },
     {
       "country": "Россия",
@@ -951,7 +1019,8 @@
         "Стропальщик, 5-й разряд",
         "Вышкомонтажник, 5-й разряд"
       ],
-      "experience": "От 1 года."
+      "experience": "От 1 года.",
+      "salary": null
     },
     {
       "country": "Россия",
@@ -978,7 +1047,8 @@
       "compensationStatus": "stated",
       "published": "2026-11-11",
       "certificates": [],
-      "experience": "Не требуется."
+      "experience": "Не требуется.",
+      "salary": null
     },
     {
       "country": "Россия",
@@ -1012,7 +1082,8 @@
         "Стропальщик 4-го разряда",
         "Вышкомонтажник 4-го разряда"
       ],
-      "experience": "Не менее одного года опыта по профессии в бурении."
+      "experience": "Не менее одного года опыта по профессии в бурении.",
+      "salary": null
     },
     {
       "country": "Великобритания",
@@ -1047,7 +1118,8 @@
         "Морской медосмотр OEUK",
         "Измерение ширины плеч"
       ],
-      "experience": "Нужен опыт в этой роли на действующей мобильной морской буровой установке."
+      "experience": "Нужен опыт в этой роли на действующей мобильной морской буровой установке.",
+      "salary": null
     },
     {
       "country": "Казахстан",
@@ -1074,7 +1146,8 @@
       "compensationStatus": "stated",
       "published": "",
       "certificates": [],
-      "experience": "В открытой карточке указан вариант без опыта."
+      "experience": "В открытой карточке указан вариант без опыта.",
+      "salary": null
     },
     {
       "country": "США",
@@ -1102,7 +1175,8 @@
       "compensationStatus": "unknown",
       "published": "2026-11-24",
       "certificates": [],
-      "experience": "Минимум 1 год стабильного трудового стажа; полугодовой опыт физического труда или службы — преимущество."
+      "experience": "Минимум 1 год стабильного трудового стажа; полугодовой опыт физического труда или службы — преимущество.",
+      "salary": null
     },
     {
       "country": "США",
@@ -1130,7 +1204,8 @@
       "compensationStatus": "stated",
       "published": "2026-11-05",
       "certificates": [],
-      "experience": "От 1 года стабильного опыта смежной работы (сельское хозяйство, строительство, тяжёлая техника и т. п.) или военная служба. Опыт 6+ месяцев на буровой желателен."
+      "experience": "От 1 года стабильного опыта смежной работы (сельское хозяйство, строительство, тяжёлая техника и т. п.) или военная служба. Опыт 6+ месяцев на буровой желателен.",
+      "salary": null
     },
     {
       "country": "Канада",
@@ -1160,7 +1235,17 @@
       "certificates": [
         "Водительское удостоверение"
       ],
-      "experience": "От двух лет недавней тяжёлой работы на открытом воздухе. Опыт на буровой приветствуется."
+      "experience": "От двух лет недавней тяжёлой работы на открытом воздухе. Опыт на буровой приветствуется.",
+      "salary": {
+        "min": 40.6,
+        "max": 40.6,
+        "currency": "CAD",
+        "period": "hour",
+        "tax": "unknown",
+        "sourceUrl": "https://jobs.precisiondrilling.com/job/Nisku-Drilling-Rig-Jobs-Canada-AB-T9E-7Z4/1386319400/",
+        "verifiedAt": "2026-12-07",
+        "evidence": "Сумма из объявления или его индексированной копии, проверенной 07.12.2026"
+      }
     },
     {
       "country": "США",
@@ -1189,7 +1274,8 @@
       "certificates": [
         "Водительское удостоверение"
       ],
-      "experience": "Недавний опыт на буровой либо от 2 лет недавней тяжёлой физической работы на открытом воздухе."
+      "experience": "Недавний опыт на буровой либо от 2 лет недавней тяжёлой физической работы на открытом воздухе.",
+      "salary": null
     },
     {
       "id": "tracker-590a2faf543923d3",
@@ -1217,7 +1303,8 @@
       "minRank": null,
       "compensationStatus": "paid",
       "published": "",
-      "certificates": []
+      "certificates": [],
+      "salary": null
     },
     {
       "id": "tracker-c0d12d9b702178a1",
@@ -1250,7 +1337,8 @@
       "published": "2026-11-04",
       "certificates": [
         "Сертификаты морской безопасности (перечень уточнить)"
-      ]
+      ],
+      "salary": null
     },
     {
       "id": "tracker-310edded2caaa863",
@@ -1289,7 +1377,8 @@
         "RigPass / SafeGulf",
         "IWCF / IADC Well Control",
         "Морской медосмотр OGUK"
-      ]
+      ],
+      "salary": null
     },
     {
       "id": "tracker-ccab51412ab6516b",
@@ -1329,7 +1418,8 @@
         "OPITO MIST",
         "Морской медосмотр OEUK",
         "Измерение ширины плеч"
-      ]
+      ],
+      "salary": null
     },
     {
       "id": "tracker-28eac17e1d8a1793",
@@ -1361,7 +1451,8 @@
       "certificates": [
         "Удостоверение помощника бурильщика",
         "Удостоверение стропальщика"
-      ]
+      ],
+      "salary": null
     },
     {
       "id": "tracker-8512f5f0e2d9e6fa",
@@ -1388,7 +1479,8 @@
       "minRank": 5,
       "compensationStatus": "stated",
       "published": "2026-11-05",
-      "certificates": []
+      "certificates": [],
+      "salary": null
     },
     {
       "id": "tracker-00b42e224ad39fb4",
@@ -1417,7 +1509,18 @@
       "published": "2026-11-05",
       "certificates": [
         "Удостоверение помощника бурильщика капитального и текущего ремонта скважин"
-      ]
+      ],
+      "salary": {
+        "min": 170000,
+        "max": 180000,
+        "currency": "RUB",
+        "period": "shift",
+        "days": 30,
+        "tax": "unknown",
+        "sourceUrl": "https://energybase.ru/vacancy/1166973",
+        "verifiedAt": "2026-12-07",
+        "evidence": "Сумма из объявления или его индексированной копии, проверенной 07.12.2026"
+      }
     },
     {
       "id": "tracker-2c6ad0ac088a73ec",
@@ -1449,7 +1552,8 @@
       "published": "2026-11-18",
       "certificates": [
         "Удостоверение машиниста буровой установки 4–6-го разряда или помощника машиниста 4–5-го разряда"
-      ]
+      ],
+      "salary": null
     },
     {
       "id": "tracker-0433894141753017",
@@ -1484,7 +1588,8 @@
         "Помощник бурильщика КРС — удостоверение о профессиональном обучении",
         "Контроль скважины, управление скважиной при ГНВП",
         "Стропальщик"
-      ]
+      ],
+      "salary": null
     },
     {
       "id": "tracker-e77bb0a50f38df84",
@@ -1527,7 +1632,8 @@
         "Охрана труда",
         "Первая доврачебная помощь",
         "Работа на высоте"
-      ]
+      ],
+      "salary": null
     },
     {
       "id": "tracker-d8bd100e075e9dbf",
@@ -1566,7 +1672,8 @@
         "ГНВП",
         "Обучение обслуживанию сосудов под избыточным давлением",
         "Работа на высоте, 2-я группа"
-      ]
+      ],
+      "salary": null
     },
     {
       "id": "tracker-5764c875700a6b62",
@@ -1601,7 +1708,8 @@
         "Помощник бурильщика КРС 5-го разряда",
         "Стропальщик 5-го разряда",
         "Контроль скважины и управление при ГНВП"
-      ]
+      ],
+      "salary": null
     },
     {
       "id": "tracker-767da2d090abfe2b",
@@ -1636,7 +1744,8 @@
         "Помощник бурильщика",
         "Стропальщик",
         "ГНВП"
-      ]
+      ],
+      "salary": null
     },
     {
       "id": "tracker-251b7e9579514163",
@@ -1673,7 +1782,8 @@
         "Стропальщик",
         "ГНВП",
         "Безопасные методы работы на объектах с высоким содержанием сероводорода"
-      ]
+      ],
+      "salary": null
     },
     {
       "id": "tracker-5da48ff8512280a8",
@@ -1708,7 +1818,8 @@
         "Помощник бурильщика КРС 5-го разряда",
         "Стропальщик",
         "ГНВП"
-      ]
+      ],
+      "salary": null
     },
     {
       "id": "tracker-ae214a74ecc0726f",
@@ -1736,7 +1847,8 @@
       "minRank": null,
       "compensationStatus": "stated",
       "published": "",
-      "certificates": []
+      "certificates": [],
+      "salary": null
     },
     {
       "id": "tracker-a94ad1d38772b32c",
@@ -1766,7 +1878,8 @@
       "minRank": null,
       "compensationStatus": "stated",
       "published": "2026-08-10",
-      "certificates": []
+      "certificates": [],
+      "salary": null
     },
     {
       "id": "tracker-2c4e9922dc6a074d",
@@ -1800,7 +1913,8 @@
       "certificates": [
         "Базовая подготовка MWD/LWD",
         "Соответствующие допуски безопасности для наземных и морских объектов (перечень не уточнён)"
-      ]
+      ],
+      "salary": null
     },
     {
       "id": "tracker-c6d83ae0f993217b",
@@ -1835,7 +1949,8 @@
         "Помощник бурильщика КРС 5-го разряда",
         "Стропальщик",
         "ГНВП"
-      ]
+      ],
+      "salary": null
     },
     {
       "id": "tracker-f9ecd8b89847ac5b",
@@ -1864,7 +1979,8 @@
       "minRank": null,
       "compensationStatus": "stated",
       "published": "2026-08-13",
-      "certificates": []
+      "certificates": [],
+      "salary": null
     },
     {
       "id": "tracker-98e7f102408b8484",
@@ -1900,7 +2016,8 @@
         "Помощник бурильщика КРС 5-го разряда",
         "Стропальщик",
         "ГНВП"
-      ]
+      ],
+      "salary": null
     },
     {
       "id": "tracker-4605f766f3c09825",
@@ -1932,7 +2049,8 @@
       "published": "2026-11-05",
       "certificates": [
         "Удостоверения по профессии для кандидатов без опыта"
-      ]
+      ],
+      "salary": null
     },
     {
       "id": "tracker-f2bcd836766da849",
@@ -1969,7 +2087,8 @@
         "Стропальщик",
         "ГНВП",
         "Безопасные методы работы на месторождениях с высоким содержанием сероводорода"
-      ]
+      ],
+      "salary": null
     },
     {
       "id": "tracker-0ac2ff1c7f4ed952",
@@ -1995,7 +2114,8 @@
       "minRank": null,
       "compensationStatus": "unknown",
       "published": "",
-      "certificates": []
+      "certificates": [],
+      "salary": null
     },
     {
       "id": "tracker-2b3a2ce9199fafbe",
@@ -2026,7 +2146,8 @@
       "published": "2026-10-05",
       "certificates": [
         "Удостоверение по рабочей профессии, соответствующей направлению подготовки"
-      ]
+      ],
+      "salary": null
     },
     {
       "id": "tracker-64653212ee31db4b",
@@ -2055,7 +2176,17 @@
       "published": "2026-10-30",
       "certificates": [
         "Документ о квалификации помощника бурильщика 5-го разряда"
-      ]
+      ],
+      "salary": {
+        "min": 260000,
+        "max": null,
+        "currency": "RUB",
+        "period": "unknown",
+        "tax": "unknown",
+        "sourceUrl": "https://xn----8sbnjg0adinpefc8b1e6c.xn--p1ai/vacancies/515120-pomoschnik-burilschika-ekspluatatsionnogo-i-razvedochnogo/",
+        "verifiedAt": "2026-12-07",
+        "evidence": "Сумма из сохранённого описания трекера; источник повторно не подтверждён"
+      }
     }
   ]
 }
