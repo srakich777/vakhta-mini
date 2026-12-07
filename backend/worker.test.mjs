@@ -85,3 +85,10 @@ test('outbound fetch uses compatible manual redirect and rejects redirects',asyn
  const res=await fetchNoRedirect('https://example.test',{},async()=>new Response('ok'));
  assert.equal(await res.text(),'ok');
 });
+
+test('vacancy digest includes salary only when valid',()=>{
+ const raw={id:'tracker-pay',title:'Помощник',company:'Компания',country:'Россия',region:'ЯНАО',status:'vacancy',salary:{min:170000,max:180000,currency:'RUB',period:'shift',days:30,tax:'unknown'}};
+ const rows=notificationCatalog({schemaVersion:1,items:[raw]});
+ assert.match(vacancyMessage(rows),/💰/);assert.match(vacancyMessage(rows),/за 30 рабочих смен/);
+ assert.doesNotMatch(vacancyMessage(notificationCatalog({schemaVersion:1,items:[{...raw,salary:{min:-5,currency:'RUB'}}]})),/💰/);
+});
