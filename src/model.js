@@ -1,4 +1,4 @@
-import {normalizeExtras,advancedMatch} from './features.js?v=050';
+import {normalizeExtras,advancedMatch} from './features.js?v=0110';
 export const statuses = Object.freeze({
   confirmed: {label:'Подтверждённая практика в буровой бригаде', short:'В составе бригады', tone:'green'},
   unconfirmed: {label:'Практика (без подтверждения бригады)', short:'Практика (без подтверждения)', tone:'amber'},
