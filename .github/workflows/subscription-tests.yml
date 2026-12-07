@@ -1,0 +1,24 @@
+name: Subscription analytics tests
+on:
+  push:
+    branches:
+      - release/v0.11.1
+    paths:
+      - 'backend/**'
+      - '.github/workflows/subscription-tests.yml'
+  pull_request:
+    paths:
+      - 'backend/**'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test backend/worker.test.mjs backend/notification.test.mjs
+      - run: node --check src/analytics.js && node --check src/app.js
