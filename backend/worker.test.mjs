@@ -92,3 +92,17 @@ test('vacancy digest includes salary only when valid',()=>{
  assert.match(vacancyMessage(rows),/💰/);assert.match(vacancyMessage(rows),/за 30 рабочих смен/);
  assert.doesNotMatch(vacancyMessage(notificationCatalog({schemaVersion:1,items:[{...raw,salary:{min:-5,currency:'RUB'}}]})),/💰/);
 });
+
+test('vacancy digest escapes HTML, separates offers and preserves complete markup',()=>{
+ const raw={id:'tracker-html',title:'A < B & C',company:'<Example & Co>',country:'Россия',region:'ЯНАО',status:'vacancy',salary:{min:260000,max:null,currency:'RUB',period:'unknown',tax:'unknown'}};
+ const rows=notificationCatalog({schemaVersion:1,items:[raw,{...raw,id:'tracker-html2'}]});
+ const msg=vacancyMessage(rows);
+ assert.match(msg,/<b>&lt;Example &amp; Co&gt;<\/b>/);
+ assert.match(msg,/A &lt; B &amp; C/);
+ assert.match(msg,/\n\n<b>&lt;Example/);
+ assert.match(msg,/💰 <b>от 260/);
+ assert.doesNotMatch(msg,/<Example/);
+ const long=vacancyMessage(Array(100).fill({...rows[0],company:'&'.repeat(500),title:'<'.repeat(500)}));
+ assert.ok(long.length<=3900);assert.match(long,/Ещё предложений:/);
+ assert.equal((long.match(/<b>/g)||[]).length,(long.match(/<\/b>/g)||[]).length);
+});
