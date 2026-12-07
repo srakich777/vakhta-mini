@@ -71,7 +71,7 @@ async function stats(db,today,days=30){
 // Owner-only reports. No subscriber IDs or credentials added to D1.
 const REPORT_CRON='0 6 * * *';
 export function reportDate(time=Date.now()){return ago(new Date(time+3*3600000).toISOString().slice(0,10),1);}
-export async function makeReport(db,date,test=false){
+export async function makeReport(db,date,test=false,notification=null){
  const [events,sketch,found,top]=await db.batch([
  q(db,'SELECT kind,n FROM aggregate_daily WHERE day=?',date),
  q(db,'SELECT bucket,rank FROM aggregate_unique WHERE day=?',date),
@@ -84,6 +84,7 @@ export async function makeReport(db,date,test=false){
  'Уникальных аккаунтов: ≈ '+estimateUnique(sketch.results),
  'Запусков: '+counts.open,'Просмотров вакансий: '+counts.view,'Переходов к отклику: '+counts.apply,
  'Нашли практику (всего, самоотчёт): '+found.results[0].n,
+ ...(notification?['','🔔 Подписчики уведомлений сейчас: '+notification.active,...(notification.dayTracked?['Подписок за день: '+notification.joins,'Отписок за день: '+notification.leaves,'Сообщений подписчикам принято Telegram: '+notification.sent]:['История подписок за этот день ещё не велась.'])]:[]),
  ...(top.results.length?['','Популярные работодатели:',...top.results.map((r,i)=>(i+1)+'. '+r.company+' — '+r.n)]:[]),
  '', 'Уникальные аккаунты — приблизительная оценка.'].join('\n');
 }
@@ -96,7 +97,8 @@ export async function fetchNoRedirect(url,options={},send=fetch){
 }
 async function sendReport(env,date,test=false,send=fetch){
  if(!env.DB||!env.BOT_TOKEN||!/^\d+$/.test(String(env.ADMIN_ID||'').trim()))throw Error('report_not_configured');
- const message=await makeReport(env.DB,date,test);
+ let notification=null;try{notification=await notificationReport(env.DB,date,String(env.ADMIN_ID).trim());}catch(e){console.warn('Subscription report counters unavailable',safeErrorType(e));}
+ const message=await makeReport(env.DB,date,test,notification);
  const db=env.DB,reportKey=(test?'test:':'daily:')+(test?day():date);
  await db.prepare('CREATE TABLE IF NOT EXISTS report_delivery (report_key TEXT PRIMARY KEY, status TEXT NOT NULL, created_at INTEGER NOT NULL)').run();
  // Atomic reservation prevents concurrent deliveries and repeated test taps.
@@ -138,8 +140,66 @@ async function notifySchema(db){
  db.prepare('CREATE TABLE IF NOT EXISTS notify_seen (id TEXT PRIMARY KEY)'),
  db.prepare('CREATE TABLE IF NOT EXISTS notify_meta (name TEXT PRIMARY KEY)'),
  db.prepare("CREATE TABLE IF NOT EXISTS notify_outbox (id INTEGER PRIMARY KEY AUTOINCREMENT, chat_id TEXT NOT NULL, payload TEXT NOT NULL, created_at INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'pending', attempts INTEGER NOT NULL DEFAULT 0, next_at INTEGER NOT NULL DEFAULT 0)"),
- db.prepare('CREATE INDEX IF NOT EXISTS notify_pending ON notify_outbox(status,next_at,id)')
+ db.prepare('CREATE INDEX IF NOT EXISTS notify_pending ON notify_outbox(status,next_at,id)'),
+ db.prepare('CREATE TABLE IF NOT EXISTS notify_analytics_daily (day TEXT PRIMARY KEY, joins INTEGER NOT NULL DEFAULT 0, leaves INTEGER NOT NULL DEFAULT 0, blocked INTEGER NOT NULL DEFAULT 0, sent INTEGER NOT NULL DEFAULT 0)'),
+ db.prepare('CREATE TABLE IF NOT EXISTS notify_analytics_meta (name TEXT PRIMARY KEY, value TEXT NOT NULL)'),
+ q(db,"INSERT OR IGNORE INTO notify_analytics_meta(name,value) VALUES('started_day',?)",day())
  ]);
+}
+// Aggregate subscription events only. No chat identifiers in analytics tables.
+// D1 batch is transactional; existence is evaluated before changing the subscriber row.
+const notifyCounter=(db,kind,date,conditionSql,...args)=>{
+ if(!['joins','leaves','blocked','sent'].includes(kind))throw Error('invalid_counter');
+ return q(db,`INSERT INTO notify_analytics_daily(day,${kind}) SELECT ?,1 WHERE ${conditionSql} ON CONFLICT(day) DO UPDATE SET ${kind}=${kind}+1`,date,...args);
+};
+export async function saveSubscription(db,telegramId,prefs,today=day(),now=Date.now()){
+ await db.batch([
+ notifyCounter(db,'joins',today,'NOT EXISTS(SELECT 1 FROM notify_subscribers WHERE chat_id=?)',telegramId),
+ q(db,'INSERT INTO notify_subscribers(chat_id,country,region,category,experience,paid,consent_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(chat_id) DO UPDATE SET country=excluded.country,region=excluded.region,category=excluded.category,experience=excluded.experience,paid=excluded.paid',telegramId,prefs.country,prefs.region,prefs.category,prefs.experience,prefs.paid,now),
+ q(db,"DELETE FROM notify_outbox WHERE chat_id=? AND status='pending'",telegramId)
+ ]);
+}
+export async function removeSubscription(db,telegramId,blocked=false,today=day()){
+ await db.batch([
+ notifyCounter(db,blocked?'blocked':'leaves',today,'EXISTS(SELECT 1 FROM notify_subscribers WHERE chat_id=?)',telegramId),
+ q(db,'DELETE FROM notify_subscribers WHERE chat_id=?',telegramId),
+ q(db,'DELETE FROM notify_outbox WHERE chat_id=?',telegramId)
+ ]);
+}
+export async function recordNotificationAccepted(db,row,admin,today=day()){
+ const statements=[];
+ // The outbox was claimed exclusively before sending; count only explicit Telegram ok=true.
+ // If an unsubscribe removed the row during the network call, this still records the actual accepted message.
+ if(row.chat_id!==admin)statements.push(notifyCounter(db,'sent',today,'1=1'));
+ statements.push(q(db,'DELETE FROM notify_outbox WHERE id=?',row.id));
+ await db.batch(statements);
+}
+const subscriptionCounts=r=>({joins:Number(r?.joins)||0,leaves:Number(r?.leaves)||0,blocked:Number(r?.blocked)||0,sent:Number(r?.sent)||0});
+export async function notificationStats(db,today,days,admin){
+ await notifySchema(db);
+ const since=ago(today,days-1);
+ const [active,meta,history,country,region,category,experience,paid]=await db.batch([
+ q(db,'SELECT count(*) AS n FROM notify_subscribers WHERE chat_id<>?',admin),
+ q(db,"SELECT value FROM notify_analytics_meta WHERE name='started_day'"),
+ q(db,'SELECT day,joins,leaves,blocked,sent FROM notify_analytics_daily WHERE day>=? AND day<=? ORDER BY day',since,today),
+ q(db,'SELECT country AS label,count(*) AS n FROM notify_subscribers WHERE chat_id<>? GROUP BY country ORDER BY n DESC,country LIMIT 10',admin),
+ q(db,'SELECT country,region AS label,count(*) AS n FROM notify_subscribers WHERE chat_id<>? GROUP BY country,region ORDER BY n DESC,country,region LIMIT 10',admin),
+ q(db,'SELECT category AS label,count(*) AS n FROM notify_subscribers WHERE chat_id<>? GROUP BY category ORDER BY n DESC,category',admin),
+ q(db,'SELECT experience AS label,count(*) AS n FROM notify_subscribers WHERE chat_id<>? GROUP BY experience ORDER BY n DESC,experience',admin),
+ q(db,'SELECT count(*) AS n FROM notify_subscribers WHERE chat_id<>? AND paid=1',admin)
+ ]);
+ const started=meta.results[0]?.value||today,series=history.results.filter(r=>r.day>=started).map(r=>({day:r.day,...subscriptionCounts(r)}));
+ const totals=subscriptionCounts();for(const r of series)for(const k of Object.keys(totals))totals[k]+=r[k];
+ return {active:active.results[0].n,started,days,today,totals,series,filters:{country:country.results,region:region.results,category:category.results,experience:experience.results,paid:paid.results[0].n}};
+}
+async function notificationReport(db,date,admin){
+ await notifySchema(db);
+ const [active,meta,counts]=await db.batch([
+ q(db,'SELECT count(*) AS n FROM notify_subscribers WHERE chat_id<>?',admin),
+ q(db,"SELECT value FROM notify_analytics_meta WHERE name='started_day'"),
+ q(db,'SELECT joins,leaves,blocked,sent FROM notify_analytics_daily WHERE day=?',date)
+ ]);
+ return {active:active.results[0].n,dayTracked:date>=(meta.results[0]?.value||day()),...subscriptionCounts(counts.results[0])};
 }
 export function normalizeSubscription(body){
  const valid=v=>typeof v==='string'&&v.length<=200&&!/[\u0000-\u001f\u007f]/.test(v);
@@ -234,9 +294,9 @@ async function deliverVacancies(env,admin){
    res=await fetchNoRedirect('https://api.telegram.org/bot'+env.BOT_TOKEN+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:row.chat_id,text:vacancyMessage(JSON.parse(row.payload)),parse_mode:'HTML',link_preview_options:{is_disabled:true},reply_markup:{inline_keyboard:[[{text:'Открыть Вахту',web_app:{url:MINI_URL}}]]}}),signal:AbortSignal.timeout(10000)});
    payload=await res.json();
   }catch(e){console.warn('Vacancy transport failed',safeErrorType(e),e?.message==='upstream_redirect'?'redirect':'transport_or_decode');await q(db,"UPDATE notify_outbox SET status='unknown' WHERE id=?",row.id).run();continue;}
-  if(res.ok&&payload?.ok===true){await q(db,'DELETE FROM notify_outbox WHERE id=?',row.id).run();continue;}
+  if(res.ok&&payload?.ok===true){await recordNotificationAccepted(db,row,admin);continue;}
   const err=Number(payload?.error_code||res.status);console.warn('Vacancy Telegram rejection',res.status,err);
-  if(payload?.ok===false&&(err===403||(err===400&&/chat not found/i.test(String(payload?.description||''))))&&row.chat_id!==admin){await db.batch([q(db,'DELETE FROM notify_subscribers WHERE chat_id=?',row.chat_id),q(db,'DELETE FROM notify_outbox WHERE chat_id=?',row.chat_id)]);continue;}
+  if(payload?.ok===false&&(err===403||(err===400&&/chat not found/i.test(String(payload?.description||''))))&&row.chat_id!==admin){await removeSubscription(db,row.chat_id,true);continue;}
   if(payload?.ok===false&&(err===429||err>=500)&&row.attempts<2){const delay=Math.max(900000,Math.min(86400000,Number(payload?.parameters?.retry_after||0)*1000||0));await q(db,"UPDATE notify_outbox SET status='pending',next_at=? WHERE id=?",Date.now()+delay,row.id).run();}
   else await q(db,"UPDATE notify_outbox SET status='failed' WHERE id=?",row.id).run();
  }
@@ -262,7 +322,7 @@ export default {async scheduled(event,env){
  if(!env.DB||!env.BOT_TOKEN||!env.ADMIN_ID||!env.ANALYTICS_KEY)return reply({error:'not_configured'},503);
  const route=new URL(req.url).pathname;
  try{
-  if(!['/session','/consent','/click','/found','/stats','/event','/report-test','/notify-status','/notify-subscribe'].includes(route))return reply({error:'not_found'},404);
+  if(!['/session','/consent','/click','/found','/stats','/event','/report-test','/notify-status','/notify-subscribe','/notify-stats'].includes(route))return reply({error:'not_found'},404);
   if(Number(req.headers.get('Content-Length')||0)>20000)return reply({error:'size'},413);
   const raw=await req.text();if(raw.length>20000)return reply({error:'size'},413);
   let body;try{body=JSON.parse(raw);}catch{return reply({error:'json'},400);}
@@ -270,6 +330,7 @@ export default {async scheduled(event,env){
   if(!telegramId)return reply({error:'unauthorized'},401);
   const admin=telegramId===String(env.ADMIN_ID).trim();
   if(route==='/stats')return admin?reply(await stats(env.DB,day(),body.days===7?7:30)):reply({error:'forbidden'},403);
+  if(route==='/notify-stats')return admin?reply(await notificationStats(env.DB,day(),body.days===7?7:30,telegramId)):reply({error:'forbidden'},403);
   if(route==='/report-test'){
    if(!admin)return reply({error:'forbidden'},403);
    try{return reply(await sendReport(env,day(),true));}catch(e){const code=['report_previous_unknown','report_previous_pending','telegram_delivery_unknown','telegram_rejected'].includes(e?.message)?e.message:'report_failed';console.warn('Report test failed',code);return reply({error:code},502);}
@@ -282,10 +343,10 @@ export default {async scheduled(event,env){
     return reply(sub?{...sub,paid:!!sub.paid,enabled:true}:{enabled:false});
    }
    if(typeof body.enabled!=='boolean')return reply({error:'invalid'},400);
-   if(!body.enabled){await env.DB.batch([q(env.DB,'DELETE FROM notify_subscribers WHERE chat_id=?',telegramId),q(env.DB,'DELETE FROM notify_outbox WHERE chat_id=?',telegramId)]);return reply({enabled:false});}
+   if(!body.enabled){await removeSubscription(env.DB,telegramId);return reply({enabled:false});}
    const prefs=normalizeSubscription(body);if(!prefs)return reply({error:'invalid_filters'},400);
    // Explicit subscription only; identity comes solely from verified Telegram initData.
-   await env.DB.batch([q(env.DB,'INSERT INTO notify_subscribers(chat_id,country,region,category,experience,paid,consent_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(chat_id) DO UPDATE SET country=excluded.country,region=excluded.region,category=excluded.category,experience=excluded.experience,paid=excluded.paid,consent_at=excluded.consent_at',telegramId,prefs.country,prefs.region,prefs.category,prefs.experience,prefs.paid,Date.now()),q(env.DB,"DELETE FROM notify_outbox WHERE chat_id=? AND status='pending'",telegramId)]);
+   await saveSubscription(env.DB,telegramId,prefs);
    return reply({...prefs,paid:!!prefs.paid,enabled:true});
   }
   // Aggregate events: authenticate transiently, but never store a user identifier in these tables.
