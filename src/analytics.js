@@ -214,7 +214,7 @@ export async function initAnalytics(endpoint,provider=()=>[]){
  session=await api('/session');
  if(!opened){opened=true;aggregateEvent('open');}
  const footer=document.querySelector('.footer');if(!footer)return;
- const controls=el('div','analytics-controls');privacyButton=button('Конфиденциальность',privacy);adminButton=button('Статистика',()=>showStats());privacyButton.hidden=true;adminButton.hidden=true;controls.append(privacyButton,adminButton);footer.after(controls);
+ const controls=el('div','analytics-controls');privacyButton=button('Конфиденциальность',privacy);adminButton=document.querySelector('#stats-top');privacyButton.hidden=true;if(adminButton){adminButton.hidden=true;adminButton.onclick=()=>{if(session?.admin===true)void showStats();};}controls.append(privacyButton);footer.after(controls);
  dialog=el('dialog','analytics-dialog');dialog.setAttribute('aria-label','Статистика и конфиденциальность');document.querySelector('#app').append(dialog);
  dialog.addEventListener('close',()=>{document.body.classList.remove('dialog-open');setBack(null);if(attentionInvited)scheduleNotifyAttention(1000);});
  dialog.addEventListener('click',e=>{if(e.target===dialog)close();});sync();
