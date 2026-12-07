@@ -163,7 +163,7 @@ export function salaryText(s){
  const f=v=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(v);
  const unit={RUB:'₽',USD:'USD',CAD:'CAD',GBP:'£',EUR:'€',KZT:'₸'}[s.currency]||s.currency;
  const amount=s.min!==null&&s.max!==null?(s.min===s.max?f(s.min):f(s.min)+'–'+f(s.max)):s.min!==null?'от '+f(s.min):'до '+f(s.max);
- const p=s.days?'за '+s.days+' рабочих дней':({month:'за месяц',rotation:'за вахту',hour:'в час',day:'в день',year:'за год',shift:'за смену',unknown:'период не указан'}[s.period]);
+ const p=s.days?'за '+s.days+(s.period==='shift'?' рабочих смен':' рабочих дней'):({month:'за месяц',rotation:'за вахту',hour:'в час',day:'в день',year:'за год',shift:'за смену',unknown:'период не указан'}[s.period]);
  return {amount:amount+' '+unit,details:p+' · '+({net:'на руки',gross:'до вычета налогов',unknown:'налоги не указаны'}[s.tax])};
 }
 
