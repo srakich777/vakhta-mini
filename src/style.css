@@ -117,3 +117,6 @@
 
 /* v0.10.6: solid red dot only for confirmed unsubscribed state */
 .notify-bell-wrap{position:relative;display:grid;place-items:center;flex:0 0 22px;width:22px;height:22px}.notify-dot{display:none;position:absolute;top:-2px;right:-2px;width:8px;height:8px;border-radius:50%;background:#ef4444;border:0;box-shadow:none;pointer-events:none}.notify-top.notify-invite .notify-dot{display:block}
+
+/* salary information */
+.salary-line{display:grid;gap:4px;margin:6px 0 12px;width:100%;font-variant-numeric:tabular-nums}.salary-line strong{color:var(--accent);font-size:21px;font-weight:800;letter-spacing:-.4px}.salary-line small,.salary-missing{font-size:12px;color:var(--muted);line-height:1.4}.salary-missing{margin:5px 0 11px}.sheet .salary-line{margin-top:15px}.advanced-body input[type=number]{width:100%;min-width:0;min-height:44px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font-size:13px}.advanced-body :disabled{opacity:.5}
