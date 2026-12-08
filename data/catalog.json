@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "origin": "Трекер «Вахта»",
-  "snapshotDate": "2026-12-07",
+  "snapshotDate": "2026-12-08",
   "items": [
     {
       "country": "Россия",
@@ -449,7 +449,7 @@
     },
     {
       "country": "Россия",
-      "checked": "2026-11-28",
+      "checked": "2026-12-08",
       "sourceName": "Центры занятости РФ",
       "format": "Вахтовый метод, 07:00–19:00",
       "id": "tracker-549f78c7b3f18274",
@@ -472,7 +472,16 @@
       "published": "2026-11-12",
       "certificates": [],
       "experience": "От 1 года.",
-      "salary": null
+      "salary": {
+        "min": 100000,
+        "max": 106000,
+        "currency": "RUB",
+        "period": "unknown",
+        "days": null,
+        "tax": "unknown",
+        "sourceUrl": "https://xn----8sbnjg0adinpefc8b1e6c.xn--p1ai/vacancies/603500-pomoschnik-burilschika-ekspluatatsionnogo-i-razvedochnogo/",
+        "verifiedAt": "2026-12-08"
+      }
     },
     {
       "country": "Россия",
@@ -540,7 +549,7 @@
     },
     {
       "country": "Россия",
-      "checked": "2026-12-06",
+      "checked": "2026-12-08",
       "sourceName": "Energybase",
       "format": "Вахта 30/30, оформление в Ноябрьске",
       "id": "tracker-74e9fd5f96edf3fc",
@@ -566,17 +575,7 @@
         "Квалификация помощника бурильщика ЭиРБС 6-го разряда"
       ],
       "experience": "Подходит опыт стропальщиком, помощником бурильщика КРС или опыт помощником бурильщика ЭиРБС до одного года.",
-      "salary": {
-        "min": 71000,
-        "max": 71000,
-        "currency": "RUB",
-        "period": "rotation",
-        "days": 15,
-        "tax": "net",
-        "sourceUrl": "https://energybase.ru/vacancy/1172486",
-        "verifiedAt": "2026-12-07",
-        "evidence": "Сумма из объявления или его индексированной копии, проверенной 07.12.2026"
-      }
+      "salary": null
     },
     {
       "country": "Россия",
@@ -674,7 +673,8 @@
         "tax": "unknown",
         "sourceUrl": "https://energybase.ru/vacancy/1173038",
         "verifiedAt": "2026-12-06",
-        "evidence": "Сумма из сохранённого описания трекера; источник повторно не подтверждён"
+        "evidence": "Сумма из сохранённого описания трекера; источник повторно не подтверждён",
+        "days": null
       }
     },
     {
@@ -752,7 +752,8 @@
         "tax": "unknown",
         "sourceUrl": "https://finder.work/vacancies/38220299",
         "verifiedAt": "2026-12-07",
-        "evidence": "Сумма из объявления или его индексированной копии, проверенной 07.12.2026"
+        "evidence": "Сумма из объявления или его индексированной копии, проверенной 07.12.2026",
+        "days": null
       }
     },
     {
@@ -792,7 +793,7 @@
     },
     {
       "country": "Россия",
-      "checked": "2026-11-28",
+      "checked": "2026-12-08",
       "sourceName": "Центры занятости РФ",
       "format": "Вахта 30/30",
       "id": "tracker-4a31eb7f913293e4",
@@ -824,11 +825,20 @@
         "ГНВП"
       ],
       "experience": "От 3 лет по профессии и в ЯНАО, опыт с верхним силовым приводом.",
-      "salary": null
+      "salary": {
+        "min": 72085,
+        "max": 120985,
+        "currency": "RUB",
+        "period": "unknown",
+        "days": null,
+        "tax": "unknown",
+        "sourceUrl": "https://xn----8sbnjg0adinpefc8b1e6c.xn--p1ai/vacancies/225939-pomoschnik-burilschika-ekspluatatsionnogo-i-razvedochnogo/",
+        "verifiedAt": "2026-12-08"
+      }
     },
     {
       "country": "Россия",
-      "checked": "2026-11-30",
+      "checked": "2026-12-08",
       "sourceName": "Центры занятости РФ",
       "format": "Вахта 14/14, Сургутский район",
       "id": "tracker-0c4da3b519afbd1f",
@@ -854,7 +864,16 @@
         "Документ о квалификации помощника бурильщика 5-го разряда"
       ],
       "experience": "Требований к стажу нет.",
-      "salary": null
+      "salary": {
+        "min": 113300,
+        "max": null,
+        "currency": "RUB",
+        "period": "unknown",
+        "days": null,
+        "tax": "unknown",
+        "sourceUrl": "https://xn----8sbnjg0adinpefc8b1e6c.xn--p1ai/vacancies/54306-pomoschnik-burilschika-ekspluatatsionnogo-i-razvedochnogo/",
+        "verifiedAt": "2026-12-08"
+      }
     },
     {
       "country": "Россия",
@@ -888,7 +907,7 @@
     },
     {
       "country": "Россия",
-      "checked": "2026-11-30",
+      "checked": "2026-12-08",
       "sourceName": "Центры занятости РФ · Работа России",
       "format": "Вахта 28/28, Сургутское УБР № 3",
       "id": "tracker-a5284b25f3e177c3",
@@ -914,11 +933,20 @@
         "Документ о квалификации"
       ],
       "experience": "Опыт работы не требуется.",
-      "salary": null
+      "salary": {
+        "min": 200000,
+        "max": 260000,
+        "currency": "RUB",
+        "period": "unknown",
+        "days": null,
+        "tax": "unknown",
+        "sourceUrl": "https://xn----8sbnjg0adinpefc8b1e6c.xn--p1ai/vacancies/668677-pomoschnik-burilschika-ekspluatatsionnogo-i-razvedochnogo/",
+        "verifiedAt": "2026-12-08"
+      }
     },
     {
       "country": "Россия",
-      "checked": "2026-12-01",
+      "checked": "2026-12-08",
       "sourceName": "Центры занятости РФ · Работа России",
       "format": "Вахта 14/14, Сургутское УБР № 1",
       "id": "tracker-c23b043a1498850a",
@@ -944,7 +972,16 @@
         "Документ о квалификации"
       ],
       "experience": "Опыт не требуется.",
-      "salary": null
+      "salary": {
+        "min": 125000,
+        "max": null,
+        "currency": "RUB",
+        "period": "unknown",
+        "days": null,
+        "tax": "unknown",
+        "sourceUrl": "https://xn----8sbnjg0adinpefc8b1e6c.xn--p1ai/vacancies/857122-pomoschnik-burilschika-ekspluatatsionnogo-i-razvedochnogo/",
+        "verifiedAt": "2026-12-08"
+      }
     },
     {
       "country": "Россия",
@@ -983,12 +1020,13 @@
         "tax": "unknown",
         "sourceUrl": "https://finder.work/vacancies/38106487",
         "verifiedAt": "2026-12-07",
-        "evidence": "Сумма из объявления или его индексированной копии, проверенной 07.12.2026"
+        "evidence": "Сумма из объявления или его индексированной копии, проверенной 07.12.2026",
+        "days": null
       }
     },
     {
       "country": "Россия",
-      "checked": "2026-11-28",
+      "checked": "2026-12-08",
       "sourceName": "Центры занятости РФ",
       "format": "Вахта 30 дней, Вынгапуровский микрорайон Ноябрьска",
       "id": "tracker-754352b8e8eeb870",
@@ -1020,11 +1058,20 @@
         "Вышкомонтажник, 5-й разряд"
       ],
       "experience": "От 1 года.",
-      "salary": null
+      "salary": {
+        "min": 240000,
+        "max": 255000,
+        "currency": "RUB",
+        "period": "unknown",
+        "days": null,
+        "tax": "unknown",
+        "sourceUrl": "https://xn----8sbnjg0adinpefc8b1e6c.xn--p1ai/vacancies/603488-pomoschnik-burilschika-ekspluatatsionnogo-i-razvedochnogo/",
+        "verifiedAt": "2026-12-08"
+      }
     },
     {
       "country": "Россия",
-      "checked": "2026-12-03",
+      "checked": "2026-12-08",
       "sourceName": "Центры занятости РФ",
       "format": "Вахта на месторождениях Удмуртии, служебный транспорт",
       "id": "tracker-9ca5433e9ddacbac",
@@ -1048,7 +1095,16 @@
       "published": "2026-11-11",
       "certificates": [],
       "experience": "Не требуется.",
-      "salary": null
+      "salary": {
+        "min": 70000,
+        "max": 80000,
+        "currency": "RUB",
+        "period": "unknown",
+        "days": null,
+        "tax": "unknown",
+        "sourceUrl": "https://xn----8sbnjg0adinpefc8b1e6c.xn--p1ai/vacancies/34507-pomoschnik-burilschika-ekspluatatsionnogo-i-razvedochnogo/",
+        "verifiedAt": "2026-12-08"
+      }
     },
     {
       "country": "Россия",
@@ -1209,7 +1265,7 @@
     },
     {
       "country": "Канада",
-      "checked": "2026-12-05",
+      "checked": "2026-12-08",
       "sourceName": "Precision Drilling",
       "format": "Вахта 14/7 или 20/10, смены 12 часов",
       "id": "tracker-4a055ed8ccfa5348",
@@ -1237,14 +1293,14 @@
       ],
       "experience": "От двух лет недавней тяжёлой работы на открытом воздухе. Опыт на буровой приветствуется.",
       "salary": {
-        "min": 40.6,
-        "max": 40.6,
+        "min": 42.22,
+        "max": 42.22,
         "currency": "CAD",
         "period": "hour",
+        "days": null,
         "tax": "unknown",
         "sourceUrl": "https://jobs.precisiondrilling.com/job/Nisku-Drilling-Rig-Jobs-Canada-AB-T9E-7Z4/1386319400/",
-        "verifiedAt": "2026-12-07",
-        "evidence": "Сумма из объявления или его индексированной копии, проверенной 07.12.2026"
+        "verifiedAt": "2026-12-08"
       }
     },
     {
@@ -2185,7 +2241,82 @@
         "tax": "unknown",
         "sourceUrl": "https://xn----8sbnjg0adinpefc8b1e6c.xn--p1ai/vacancies/515120-pomoschnik-burilschika-ekspluatatsionnogo-i-razvedochnogo/",
         "verifiedAt": "2026-12-07",
-        "evidence": "Сумма из сохранённого описания трекера; источник повторно не подтверждён"
+        "evidence": "Сумма из сохранённого описания трекера; источник повторно не подтверждён",
+        "days": null
+      }
+    },
+    {
+      "id": "tracker-b9d4513e172dbe9d",
+      "title": "Помощник бурильщика ЭиРБС, 5-й разряд — Абинское месторождение",
+      "company": "Сервис Пром Комплектация (СПК)",
+      "country": "Россия",
+      "region": "Краснодарский край, Абинское месторождение",
+      "location": "Буровая Абинского месторождения",
+      "description": "Помощник бурильщика ЭиРБС: от 85 000 ₽ за 15 дней, требуется опыт бурения от года. Зачёт учебной практики не подтверждён.",
+      "status": "vacancy",
+      "statusEvidence": "Прямая вакансия помощника бурильщика ЭиРБС; зачёт практики не указан.",
+      "requirements": [
+        "Опыт работы в бурении от одного года",
+        "5-й разряд"
+      ],
+      "sourceUrl": "https://www.spkbur.ru/vakansii/",
+      "applyUrl": "https://www.spkbur.ru/vakansii/",
+      "sourceName": "Официальный сайт СПК",
+      "checked": "2026-12-08",
+      "format": "Вахта 15/15 на буровой Абинского месторождения. Оплачивается проезд от места жительства, предоставляется проживание.",
+      "demo": false,
+      "experienceLevel": "required",
+      "experience": "Опыт работы в бурении от 1 года.",
+      "minRank": 5,
+      "compensationStatus": "stated",
+      "published": "",
+      "certificates": [],
+      "salary": {
+        "min": 85000,
+        "max": null,
+        "currency": "RUB",
+        "period": "day",
+        "days": 15,
+        "tax": "unknown",
+        "sourceUrl": "https://www.spkbur.ru/vakansii/",
+        "verifiedAt": "2026-12-08"
+      }
+    },
+    {
+      "id": "tracker-b17a0009b6f310a2",
+      "title": "Помощник бурильщика КРС — Нефтеюганское месторождение (смежная)",
+      "company": "РН-Сервис",
+      "country": "Россия",
+      "region": "ХМАО — Югра, Нефтеюганское месторождение",
+      "location": "Нефтеюганское месторождение",
+      "description": "Смежная должность: текущий и капитальный ремонт скважин, в карточке указан приём без опыта. Зачёт учебной практики не подтверждён.",
+      "status": "adjacent",
+      "statusEvidence": "Рабочая вакансия по ремонту скважин, смежная с бурением.",
+      "requirements": [
+        "Условия и документы уточнить у работодателя",
+        "В объявлении указан приём без опыта"
+      ],
+      "sourceUrl": "https://finder.work/vacancies/38674187",
+      "applyUrl": "https://finder.work/vacancies/38674187",
+      "sourceName": "Finder · объявление работодателя",
+      "checked": "2026-12-08",
+      "format": "Вахта 30/30, Нефтеюганское месторождение; оплата проезда и питание.",
+      "demo": false,
+      "experienceLevel": "none",
+      "experience": "В карточке отмечено «Без опыта»; подробные требования уточнить.",
+      "minRank": null,
+      "compensationStatus": "stated",
+      "published": "2026-12-07",
+      "certificates": [],
+      "salary": {
+        "min": 140000,
+        "max": 180000,
+        "currency": "RUB",
+        "period": "unknown",
+        "days": null,
+        "tax": "unknown",
+        "sourceUrl": "https://finder.work/vacancies/38674187",
+        "verifiedAt": "2026-12-08"
       }
     }
   ]
