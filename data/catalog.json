@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "origin": "Трекер «Вахта»",
-  "snapshotDate": "2026-12-08",
+  "snapshotDate": "2026-12-09",
   "items": [
     {
       "country": "Россия",
@@ -1108,7 +1108,7 @@
     },
     {
       "country": "Россия",
-      "checked": "2026-12-04",
+      "checked": "2026-12-09",
       "sourceName": "Центры занятости РФ · Работа России",
       "format": "Вахта 30/30",
       "id": "tracker-604a943c52062be6",
@@ -1139,7 +1139,16 @@
         "Вышкомонтажник 4-го разряда"
       ],
       "experience": "Не менее одного года опыта по профессии в бурении.",
-      "salary": null
+      "salary": {
+        "min": 231080,
+        "max": null,
+        "currency": "RUB",
+        "period": "unknown",
+        "days": null,
+        "tax": "unknown",
+        "sourceUrl": "https://xn----8sbnjg0adinpefc8b1e6c.xn--p1ai/vacancies/611972-pomoschnik-burilschika-ekspluatatsionnogo-i-razvedochnogo/",
+        "verifiedAt": "2026-12-09"
+      }
     },
     {
       "country": "Великобритания",
@@ -1179,7 +1188,7 @@
     },
     {
       "country": "Казахстан",
-      "checked": "2026-11-28",
+      "checked": "2026-12-09",
       "sourceName": "Poiskraboty.kz, данные Enbek",
       "format": "Постоянная работа, вахта по копии объявления",
       "id": "tracker-fb6897c661d45d7b",
@@ -1203,7 +1212,16 @@
       "published": "",
       "certificates": [],
       "experience": "В открытой карточке указан вариант без опыта.",
-      "salary": null
+      "salary": {
+        "min": 300000,
+        "max": null,
+        "currency": "KZT",
+        "period": "unknown",
+        "days": null,
+        "tax": "unknown",
+        "sourceUrl": "https://poiskraboty.kz/vacancies/179867/pomoschnik-burilschika-ekspluatacionnogo-i-razvedochnogo-bureniya-skvazhin-na-neft-i-gaz",
+        "verifiedAt": "2026-12-09"
+      }
     },
     {
       "country": "США",
@@ -1236,7 +1254,7 @@
     },
     {
       "country": "США",
-      "checked": "2026-11-28",
+      "checked": "2026-12-09",
       "sourceName": "Oil Rig Careers",
       "format": "Вахта 14/14, 12,5 часа, день и ночь",
       "id": "tracker-99d8c310ac1bb65a",
@@ -1261,7 +1279,16 @@
       "published": "2026-11-05",
       "certificates": [],
       "experience": "От 1 года стабильного опыта смежной работы (сельское хозяйство, строительство, тяжёлая техника и т. п.) или военная служба. Опыт 6+ месяцев на буровой желателен.",
-      "salary": null
+      "salary": {
+        "min": 28.5,
+        "max": null,
+        "currency": "USD",
+        "period": "hour",
+        "days": null,
+        "tax": "unknown",
+        "sourceUrl": "https://oilrigcareers.com/job/floorhand-colorado-utah-patterson-uti-fruita/",
+        "verifiedAt": "2026-12-09"
+      }
     },
     {
       "country": "Канада",
@@ -1305,7 +1332,7 @@
     },
     {
       "country": "США",
-      "checked": "2026-11-28",
+      "checked": "2026-12-09",
       "sourceName": "Precision Drilling",
       "format": "Ротация 14 дней, смены 12 часов",
       "id": "tracker-446673eaf9c24361",
@@ -1331,7 +1358,16 @@
         "Водительское удостоверение"
       ],
       "experience": "Недавний опыт на буровой либо от 2 лет недавней тяжёлой физической работы на открытом воздухе.",
-      "salary": null
+      "salary": {
+        "min": 30.64,
+        "max": null,
+        "currency": "USD",
+        "period": "hour",
+        "days": null,
+        "tax": "unknown",
+        "sourceUrl": "https://jobs.precisiondrilling.com/job/Brighton-Drilling-Rig-Jobs-Rocky-Mountain-Division-CO-80603/1384337800/",
+        "verifiedAt": "2026-12-09"
+      }
     },
     {
       "id": "tracker-590a2faf543923d3",
@@ -1496,7 +1532,7 @@
       "sourceUrl": "https://dreamjob.ru/employers/126270/vakansii/138474807",
       "applyUrl": "https://dreamjob.ru/employers/126270/vakansii/138474807",
       "sourceName": "Dream Job",
-      "checked": "2026-11-28",
+      "checked": "2026-12-09",
       "format": "Вахта в Башкортостане 7/7, 14/14 или 30/30. Смена 12 часов.",
       "demo": false,
       "experienceLevel": "none",
@@ -1508,7 +1544,16 @@
         "Удостоверение помощника бурильщика",
         "Удостоверение стропальщика"
       ],
-      "salary": null
+      "salary": {
+        "min": 160000,
+        "max": null,
+        "currency": "RUB",
+        "period": "unknown",
+        "days": null,
+        "tax": "unknown",
+        "sourceUrl": "https://dreamjob.ru/employers/126270/vakansii/138474807",
+        "verifiedAt": "2026-12-09"
+      }
     },
     {
       "id": "tracker-8512f5f0e2d9e6fa",
@@ -1527,7 +1572,7 @@
       "sourceUrl": "https://xn----8sbnjg0adinpefc8b1e6c.xn--p1ai/vacancies/442983-pomoschnik-burilschika-kapitalnogo-remonta-skvazhin-5/",
       "applyUrl": "https://xn----8sbnjg0adinpefc8b1e6c.xn--p1ai/vacancies/442983-pomoschnik-burilschika-kapitalnogo-remonta-skvazhin-5/",
       "sourceName": "Центры занятости РФ",
-      "checked": "2026-11-28",
+      "checked": "2026-12-09",
       "format": "Полный рабочий день.",
       "demo": false,
       "experienceLevel": "none",
@@ -1536,7 +1581,16 @@
       "compensationStatus": "stated",
       "published": "2026-11-05",
       "certificates": [],
-      "salary": null
+      "salary": {
+        "min": 53000,
+        "max": 63000,
+        "currency": "RUB",
+        "period": "unknown",
+        "days": null,
+        "tax": "unknown",
+        "sourceUrl": "https://xn----8sbnjg0adinpefc8b1e6c.xn--p1ai/vacancies/442983-pomoschnik-burilschika-kapitalnogo-remonta-skvazhin-5/",
+        "verifiedAt": "2026-12-09"
+      }
     },
     {
       "id": "tracker-00b42e224ad39fb4",
@@ -1598,7 +1652,7 @@
       "sourceUrl": "https://xn----8sbnjg0adinpefc8b1e6c.xn--p1ai/vacancies/802404-pomoschnik-mashinista-burovoy-ustanovki-4-razryada/",
       "applyUrl": "https://xn----8sbnjg0adinpefc8b1e6c.xn--p1ai/vacancies/802404-pomoschnik-mashinista-burovoy-ustanovki-4-razryada/",
       "sourceName": "Центры занятости РФ",
-      "checked": "2026-11-28",
+      "checked": "2026-12-09",
       "format": "Полный рабочий день в Астрахани.",
       "demo": false,
       "experienceLevel": "none",
@@ -1609,7 +1663,16 @@
       "certificates": [
         "Удостоверение машиниста буровой установки 4–6-го разряда или помощника машиниста 4–5-го разряда"
       ],
-      "salary": null
+      "salary": {
+        "min": 33000,
+        "max": 42000,
+        "currency": "RUB",
+        "period": "unknown",
+        "days": null,
+        "tax": "unknown",
+        "sourceUrl": "https://xn----8sbnjg0adinpefc8b1e6c.xn--p1ai/vacancies/802404-pomoschnik-mashinista-burovoy-ustanovki-4-razryada/",
+        "verifiedAt": "2026-12-09"
+      }
     },
     {
       "id": "tracker-0433894141753017",
@@ -2318,6 +2381,40 @@
         "sourceUrl": "https://finder.work/vacancies/38674187",
         "verifiedAt": "2026-12-08"
       }
+    },
+    {
+      "id": "tracker-e811685a7b79eb29",
+      "title": "Помощник бурильщика КРС, 5-й разряд (смежная)",
+      "company": "РМНТК «Нефтеотдача»",
+      "country": "Россия",
+      "region": "Ненецкий автономный округ",
+      "location": "Конкретный объект не указан",
+      "description": "Смежная работа по текущему и капитальному ремонту и освоению скважин в НАО. Зарплата подтверждена без суммы; зачёт учебной практики не указан.",
+      "status": "adjacent",
+      "statusEvidence": "Рабочая вакансия по ремонту и освоению скважин; это смежное направление.",
+      "requirements": [
+        "Практический опыт от одного года",
+        "Удостоверение помощника бурильщика КРС 5-го разряда",
+        "Удостоверение стропальщика не ниже 4-го разряда",
+        "Удостоверение по контролю и управлению скважиной при ГНВП"
+      ],
+      "sourceUrl": "https://energybase.ru/vacancy/1181119",
+      "applyUrl": "https://energybase.ru/vacancy/1181119",
+      "sourceName": "Energybase · Зарубежнефть",
+      "checked": "2026-12-09",
+      "format": "Вахта 30/30 на объектах НАО, пункт сбора — Усинск.",
+      "demo": false,
+      "experienceLevel": "required",
+      "experience": "Опыт практической работы от 1 года.",
+      "minRank": 5,
+      "compensationStatus": "paid",
+      "published": "2026-12-07",
+      "certificates": [
+        "Удостоверение помощника бурильщика КРС 5-го разряда",
+        "Удостоверение стропальщика не ниже 4-го разряда",
+        "Контроль и управление скважиной при ГНВП"
+      ],
+      "salary": null
     }
   ]
 }
