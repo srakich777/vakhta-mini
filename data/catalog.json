@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "origin": "Трекер «Вахта»",
-  "snapshotDate": "2026-12-09",
+  "snapshotDate": "2026-12-10",
   "items": [
     {
       "country": "Россия",
@@ -1815,7 +1815,7 @@
       "sourceUrl": "https://dreamjob.ru/employers/126270/vakansii/138284009",
       "applyUrl": "https://dreamjob.ru/employers/126270/vakansii/138284009",
       "sourceName": "DreamJob · HH",
-      "checked": "2026-11-28",
+      "checked": "2026-12-10",
       "format": "Вахта 30/30, рабочий день 11 часов; филиал Нефтеюганск, фактическая работа на месторождениях Югры.",
       "demo": false,
       "experienceLevel": "none",
@@ -1828,7 +1828,16 @@
         "Стропальщик 5-го разряда",
         "Контроль скважины и управление при ГНВП"
       ],
-      "salary": null
+      "salary": {
+        "min": 165000,
+        "max": null,
+        "currency": "RUB",
+        "period": "rotation",
+        "days": null,
+        "tax": "net",
+        "sourceUrl": "https://dreamjob.ru/employers/126270/vakansii/138284009",
+        "verifiedAt": "2026-12-10"
+      }
     },
     {
       "id": "tracker-767da2d090abfe2b",
@@ -1863,44 +1872,6 @@
         "Помощник бурильщика",
         "Стропальщик",
         "ГНВП"
-      ],
-      "salary": null
-    },
-    {
-      "id": "tracker-251b7e9579514163",
-      "title": "Помощник бурильщика КРС, 5-й разряд (смежная специальность)",
-      "company": "Мастернефть-Сервис",
-      "country": "Россия",
-      "region": "Республика Коми, Усинский район; Ненецкий АО",
-      "location": "Конкретный объект не указан",
-      "description": "Смежная работа КРС, включая подготовку подъёмных установок и операции с бурильными и насосно-компрессорными трубами.",
-      "status": "adjacent",
-      "statusEvidence": "Смежная специальность, не подтверждённая как обычная вакансия помощника бурильщика ЭиРБС. Возможность зачёта практики уточняйте в вузе.",
-      "requirements": [
-        "Опыт: Опыт работы не требуется.",
-        "Стаж не требуется, но необходимы удостоверения.",
-        "Документы: Отклик через HH; в выдаче HH разрешён отклик без резюме.",
-        "Помощник бурильщика 5-го разряда",
-        "Стропальщик",
-        "ГНВП",
-        "Безопасные методы работы на объектах с высоким содержанием сероводорода"
-      ],
-      "sourceUrl": "https://dreamjob.ru/employers/2601438/vakansii/138594910",
-      "applyUrl": "https://dreamjob.ru/employers/2601438/vakansii/138594910",
-      "sourceName": "DreamJob · HH",
-      "checked": "2026-11-28",
-      "format": "Вахта 30/30, смена 11 часов, работа на объектах Усинского района, Коми и НАО.",
-      "demo": false,
-      "experienceLevel": "none",
-      "experience": "Опыт работы не требуется.",
-      "minRank": 5,
-      "compensationStatus": "stated",
-      "published": "",
-      "certificates": [
-        "Помощник бурильщика 5-го разряда",
-        "Стропальщик",
-        "ГНВП",
-        "Безопасные методы работы на объектах с высоким содержанием сероводорода"
       ],
       "salary": null
     },
@@ -1958,7 +1929,7 @@
       "sourceUrl": "https://jobs.lever.co/bedrockenergy/42cb24ad-5935-4f6c-bf69-74cb0582e47c/",
       "applyUrl": "https://jobs.lever.co/bedrockenergy/42cb24ad-5935-4f6c-bf69-74cb0582e47c/",
       "sourceName": "Bedrock Energy · Lever",
-      "checked": "2026-11-28",
+      "checked": "2026-12-10",
       "format": "Вахтовые ротации на проектах по всей территории США; вакансия размещена для Колорадо. Оплачиваются проезд и проживание, суточные отдельно.",
       "demo": false,
       "experienceLevel": "entry",
@@ -1967,7 +1938,16 @@
       "compensationStatus": "stated",
       "published": "",
       "certificates": [],
-      "salary": null
+      "salary": {
+        "min": 24,
+        "max": 27,
+        "currency": "USD",
+        "period": "hour",
+        "days": null,
+        "tax": "unknown",
+        "sourceUrl": "https://jobs.lever.co/bedrockenergy/42cb24ad-5935-4f6c-bf69-74cb0582e47c/",
+        "verifiedAt": "2026-12-10"
+      }
     },
     {
       "id": "tracker-a94ad1d38772b32c",
@@ -1989,7 +1969,7 @@
       "sourceUrl": "https://www.rigzone.com/oil/jobs/postings/1291359_junior_roustabout?s=7&tid=5857285",
       "applyUrl": "https://www.rigzone.com/oil/jobs/postings/1291359_junior_roustabout?s=7&tid=5857285",
       "sourceName": "Rigzone · Canada Job Bank",
-      "checked": "2026-11-28",
+      "checked": "2026-12-10",
       "format": "Полная занятость по контракту, равные рабочие и свободные ротации; ориентировочный контракт 400 дней с возможностью продления на 300 дней, полупогружная установка Hercules.",
       "demo": false,
       "experienceLevel": "required",
@@ -1998,7 +1978,16 @@
       "compensationStatus": "stated",
       "published": "2026-08-10",
       "certificates": [],
-      "salary": null
+      "salary": {
+        "min": 70055.2,
+        "max": 70055.2,
+        "currency": "CAD",
+        "period": "year",
+        "days": null,
+        "tax": "unknown",
+        "sourceUrl": "https://www.rigzone.com/oil/jobs/postings/1291359_junior_roustabout?s=7&tid=5857285",
+        "verifiedAt": "2026-12-10"
+      }
     },
     {
       "id": "tracker-2c4e9922dc6a074d",
@@ -2056,7 +2045,7 @@
       "sourceUrl": "https://dreamjob.ru/employers/114324/vakansii/139114301",
       "applyUrl": "https://dreamjob.ru/employers/114324/vakansii/139114301",
       "sourceName": "DreamJob",
-      "checked": "2026-11-28",
+      "checked": "2026-12-10",
       "format": "Вахтовая работа на месторождениях Красноярского края. Пункт сбора — Красноярск; для иногородних возможна компенсация проезда туда. Смены 11–12 часов.",
       "demo": false,
       "experienceLevel": "required",
@@ -2069,7 +2058,16 @@
         "Стропальщик",
         "ГНВП"
       ],
-      "salary": null
+      "salary": {
+        "min": null,
+        "max": 206000,
+        "currency": "RUB",
+        "period": "unknown",
+        "days": null,
+        "tax": "unknown",
+        "sourceUrl": "https://dreamjob.ru/employers/114324/vakansii/139114301",
+        "verifiedAt": "2026-12-10"
+      }
     },
     {
       "id": "tracker-f9ecd8b89847ac5b",
@@ -2090,7 +2088,7 @@
       "sourceUrl": "https://xn----8sbnjg0adinpefc8b1e6c.xn--p1ai/vacancies/851078-pomoschnik-burilschika-kapitalnogo-remonta-skvazhin/",
       "applyUrl": "https://xn----8sbnjg0adinpefc8b1e6c.xn--p1ai/vacancies/851078-pomoschnik-burilschika-kapitalnogo-remonta-skvazhin/",
       "sourceName": "Центры занятости РФ · Работа России",
-      "checked": "2026-11-28",
+      "checked": "2026-12-10",
       "format": "Полный рабочий день, 4 рабочих места; условия труда вредные.",
       "demo": false,
       "experienceLevel": "required",
@@ -2099,7 +2097,16 @@
       "compensationStatus": "stated",
       "published": "2026-08-13",
       "certificates": [],
-      "salary": null
+      "salary": {
+        "min": 34971,
+        "max": 45000,
+        "currency": "RUB",
+        "period": "unknown",
+        "days": null,
+        "tax": "unknown",
+        "sourceUrl": "https://xn----8sbnjg0adinpefc8b1e6c.xn--p1ai/vacancies/851078-pomoschnik-burilschika-kapitalnogo-remonta-skvazhin/",
+        "verifiedAt": "2026-12-10"
+      }
     },
     {
       "id": "tracker-98e7f102408b8484",
@@ -2123,7 +2130,7 @@
       "sourceUrl": "https://xn----8sbnjg0adinpefc8b1e6c.xn--p1ai/vacancies/810632-pomoschnik-burilschika-kapitalnogo-remonta-skvazhin/",
       "applyUrl": "https://xn----8sbnjg0adinpefc8b1e6c.xn--p1ai/vacancies/810632-pomoschnik-burilschika-kapitalnogo-remonta-skvazhin/",
       "sourceName": "Центры занятости РФ · данные Работы России",
-      "checked": "2026-12-02",
+      "checked": "2026-12-10",
       "format": "Вахтовый метод, смены по 11 часов; в объявлении указан адрес в Полазне Пермского края, фактическое месторождение не уточнено.",
       "demo": false,
       "experienceLevel": "none",
@@ -2136,40 +2143,16 @@
         "Стропальщик",
         "ГНВП"
       ],
-      "salary": null
-    },
-    {
-      "id": "tracker-4605f766f3c09825",
-      "title": "Помощник бурильщика КРС (смежная специальность)",
-      "company": "Рубеж",
-      "country": "Россия",
-      "region": "Регион не указан",
-      "location": "Конкретный объект не указан",
-      "description": "Смежная должность по капитальному ремонту скважин со спуском и подъёмом бурильных труб. Размер оплаты указан за 30 рабочих дней; налоговый статус не указан.",
-      "status": "adjacent",
-      "statusEvidence": "Смежная специальность, не подтверждённая как обычная вакансия помощника бурильщика ЭиРБС. Возможность зачёта практики уточняйте в вузе.",
-      "requirements": [
-        "Образование: Среднее профессиональное образование.",
-        "Опыт: Один год опыта; без опыта при наличии удостоверений по профессии.",
-        "Без опыта возможно при наличии удостоверений по профессии. Приём на студенческую практику не указан.",
-        "Документы: Быстрый отклик с автоматическим добавлением резюме HH; обязательность резюме не уточнена.",
-        "Удостоверения по профессии для кандидатов без опыта"
-      ],
-      "sourceUrl": "https://dreamjob.ru/employers/334150/vakansii/139180000",
-      "applyUrl": "https://dreamjob.ru/employers/334150/vakansii/139180000",
-      "sourceName": "DreamJob · HH",
-      "checked": "2026-12-03",
-      "format": "Вахтовый метод, смена 11 часов. Ижевск указан городом объявления; регион объекта не указан.",
-      "demo": false,
-      "experienceLevel": "entry",
-      "experience": "Один год опыта; без опыта при наличии удостоверений по профессии.",
-      "minRank": null,
-      "compensationStatus": "stated",
-      "published": "2026-11-05",
-      "certificates": [
-        "Удостоверения по профессии для кандидатов без опыта"
-      ],
-      "salary": null
+      "salary": {
+        "min": 87000,
+        "max": null,
+        "currency": "RUB",
+        "period": "unknown",
+        "days": null,
+        "tax": "unknown",
+        "sourceUrl": "https://xn----8sbnjg0adinpefc8b1e6c.xn--p1ai/vacancies/810632-pomoschnik-burilschika-kapitalnogo-remonta-skvazhin/",
+        "verifiedAt": "2026-12-10"
+      }
     },
     {
       "id": "tracker-f2bcd836766da849",
@@ -2193,7 +2176,7 @@
       "sourceUrl": "https://finder.work/vacancies/38508948",
       "applyUrl": "https://finder.work/vacancies/38508948",
       "sourceName": "Finder · HH",
-      "checked": "2026-12-04",
+      "checked": "2026-12-10",
       "format": "Вахта 30/30, месторождения Когалыма. Чартерный перелёт из Уфы.",
       "demo": false,
       "experienceLevel": "none",
@@ -2207,7 +2190,16 @@
         "ГНВП",
         "Безопасные методы работы на месторождениях с высоким содержанием сероводорода"
       ],
-      "salary": null
+      "salary": {
+        "min": null,
+        "max": 213000,
+        "currency": "RUB",
+        "period": "unknown",
+        "days": null,
+        "tax": "unknown",
+        "sourceUrl": "https://finder.work/vacancies/38508948",
+        "verifiedAt": "2026-12-10"
+      }
     },
     {
       "id": "tracker-0ac2ff1c7f4ed952",
