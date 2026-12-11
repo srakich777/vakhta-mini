@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "origin": "Трекер «Вахта»",
-  "snapshotDate": "2026-12-10",
+  "snapshotDate": "2026-12-11",
   "items": [
     {
       "country": "Россия",
@@ -877,7 +877,7 @@
     },
     {
       "country": "Россия",
-      "checked": "2026-11-28",
+      "checked": "2026-12-11",
       "sourceName": "ГдеРабота",
       "format": "Вахтовый метод, продолжительность не указана",
       "id": "tracker-86a4b532fb91251e",
@@ -903,7 +903,16 @@
         "Документ о квалификации помощника бурильщика 5-го разряда"
       ],
       "experience": "Стаж работы не требуется.",
-      "salary": null
+      "salary": {
+        "min": 200000,
+        "max": 260000,
+        "currency": "RUB",
+        "period": "unknown",
+        "days": null,
+        "tax": "unknown",
+        "sourceUrl": "https://gderabota.ru/%D0%B2%D0%B0%D0%BA%D0%B0%D0%BD%D1%81%D0%B8%D0%B8/%D0%B7%D0%B0%D0%BF%D0%B0%D0%B4%D0%BD%D0%BE-%D1%81%D1%83%D1%80%D0%B3%D1%83%D1%82%D1%81%D0%BA%D0%BE%D0%B5-%D0%BC%D0%B5%D1%81%D1%82%D0%BE%D1%80%D0%BE%D0%B6%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5/%D0%BF%D0%BE%D0%BC%D0%BE%D1%89%D0%BD%D0%B8%D0%BA-%D0%B1%D1%83%D1%80%D0%B8%D0%BB%D1%8C%D1%89%D0%B8%D0%BA%D0%B0-5-%D1%80%D0%B0%D0%B7%D1%80%D1%8F%D0%B4%D0%B0-%D0%BF%D0%BE-%D0%B1%D1%83%D1%80%D0%B5%D0%BD%D0%B8%D1%8E-%D0%BD%D0%B5%D1%84%D1%82%D1%8F%D0%BD%D1%8B%D1%85-%D0%B8-%D0%B3%D0%B0%D0%B7%D0%BE%D0%B2%D1%8B%D1%85-%D1%81%D0%BA%D0%B2%D0%B0%D0%B6%D0%B8%D0%BD/252719",
+        "verifiedAt": "2026-12-11"
+      }
     },
     {
       "country": "Россия",
@@ -1695,7 +1704,7 @@
       "sourceUrl": "https://dreamjob.ru/employers/162377/vakansii/139610695",
       "applyUrl": "https://dreamjob.ru/employers/162377/vakansii/139610695",
       "sourceName": "Dream Job",
-      "checked": "2026-11-28",
+      "checked": "2026-12-11",
       "format": "Вахта 15/15 в Самарской области, смены по 11 часов. База в селе Кулешовка Нефтегорского района.",
       "demo": false,
       "experienceLevel": "none",
@@ -1708,7 +1717,16 @@
         "Контроль скважины, управление скважиной при ГНВП",
         "Стропальщик"
       ],
-      "salary": null
+      "salary": {
+        "min": 92000,
+        "max": null,
+        "currency": "RUB",
+        "period": "unknown",
+        "days": null,
+        "tax": "unknown",
+        "sourceUrl": "https://dreamjob.ru/employers/162377/vakansii/139610695",
+        "verifiedAt": "2026-12-11"
+      }
     },
     {
       "id": "tracker-e77bb0a50f38df84",
@@ -1735,7 +1753,7 @@
       "sourceUrl": "https://dreamjob.ru/employers/59805/vakansii/136238603",
       "applyUrl": "https://dreamjob.ru/employers/59805/vakansii/136238603",
       "sourceName": "Dream Job",
-      "checked": "2026-12-04",
+      "checked": "2026-12-11",
       "format": "Вахта 1/1, смены по 11 часов. Доставка из Иркутска или Уфы за счёт работодателя. Регион работ в объявлении не указан.",
       "demo": false,
       "experienceLevel": "none",
@@ -1752,7 +1770,16 @@
         "Первая доврачебная помощь",
         "Работа на высоте"
       ],
-      "salary": null
+      "salary": {
+        "min": 200000,
+        "max": 230000,
+        "currency": "RUB",
+        "period": "rotation",
+        "days": 30,
+        "tax": "unknown",
+        "sourceUrl": "https://dreamjob.ru/employers/59805/vakansii/136238603",
+        "verifiedAt": "2026-12-11"
+      }
     },
     {
       "id": "tracker-d8bd100e075e9dbf",
@@ -2407,6 +2434,74 @@
         "Контроль и управление скважиной при ГНВП"
       ],
       "salary": null
+    },
+    {
+      "id": "tracker-be8a319ecdeb23c7",
+      "title": "Помощник бурильщика ЭиРБС",
+      "company": "НСХ Азия Дриллинг",
+      "country": "Россия",
+      "region": "ХМАО и ЯНАО",
+      "location": "Конкретный объект не указан",
+      "description": "Помощник бурильщика ЭиРБС, требуется опыт по профессии от трёх лет. Зарплата и условия зачёта практики не указаны.",
+      "status": "vacancy",
+      "statusEvidence": "Прямая вакансия помощника бурильщика ЭиРБС; зачёт практики не подтверждён.",
+      "requirements": [
+        "Среднее или высшее профессиональное образование и специальная подготовка помощника бурильщика ЭиРБС",
+        "Опыт по профессии от трёх лет",
+        "Опыт работы в районах Крайнего Севера или приравненных к ним"
+      ],
+      "sourceUrl": "https://www.pnsh.ru/about/career/pomoshhnik-burilshhika-eirbs/",
+      "applyUrl": "https://www.pnsh.ru/about/career/pomoshhnik-burilshhika-eirbs/",
+      "sourceName": "Нефтьсервисхолдинг · официальный сайт",
+      "checked": "2026-12-11",
+      "format": "Вахтовый метод: ХМАО, ЯНАО, также в объявлении указан Оренбург; точные места работ уточнить.",
+      "demo": false,
+      "experienceLevel": "required",
+      "experience": "От 3 лет по профессии, опыт в районах Крайнего Севера или приравненных к ним.",
+      "minRank": null,
+      "compensationStatus": "unknown",
+      "published": "",
+      "certificates": [],
+      "salary": null
+    },
+    {
+      "id": "tracker-324736f8388e61bf",
+      "title": "Помощник бурильщика КРС, 5-й разряд — Астраханское ГКМ (смежная)",
+      "company": "Дочернее общество ГК «Газпром бурение»",
+      "country": "Россия",
+      "region": "Астраханская область, Астраханское ГКМ",
+      "location": "Астраханское ГКМ",
+      "description": "Смежная работа по КРС и освоению скважин на Астраханском ГКМ. В объявлении 86 000 ₽; период оплаты и налоги не указаны.",
+      "status": "adjacent",
+      "statusEvidence": "Рабочая вакансия по капитальному ремонту скважин, смежная с бурением.",
+      "requirements": [
+        "Среднее профессиональное образование",
+        "Опыт работы в КРС не менее года",
+        "Опыт работы на установках МБК-140, Барс-80",
+        "Знание правил безопасности и контроля скважины при ГНВП"
+      ],
+      "sourceUrl": "https://energybase.ru/vacancy/1163324",
+      "applyUrl": "https://energybase.ru/vacancy/1163324",
+      "sourceName": "Energybase · Газпром бурение",
+      "checked": "2026-12-11",
+      "format": "Вахта 30/30 на Астраханском ГКМ.",
+      "demo": false,
+      "experienceLevel": "required",
+      "experience": "Не менее года в КРС; опыт работы на установках МБК-140, Барс-80.",
+      "minRank": 5,
+      "compensationStatus": "stated",
+      "published": "2026-10-27",
+      "certificates": [],
+      "salary": {
+        "min": 86000,
+        "max": 86000,
+        "currency": "RUB",
+        "period": "unknown",
+        "days": null,
+        "tax": "unknown",
+        "sourceUrl": "https://energybase.ru/vacancy/1163324",
+        "verifiedAt": "2026-12-11"
+      }
     }
   ]
 }
