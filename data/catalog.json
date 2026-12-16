@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "origin": "Трекер «Вахта»",
-  "snapshotDate": "2026-12-14",
+  "snapshotDate": "2026-12-16",
   "items": [
     {
       "country": "Россия",
@@ -767,7 +767,7 @@
     },
     {
       "country": "Россия",
-      "checked": "2026-11-30",
+      "checked": "2026-12-16",
       "sourceName": "Energybase · РН-Бурение",
       "format": "Вахта 14/14, пункты сбора Нефтекамск и Кандры",
       "id": "tracker-778e5a3f0ae58305",
@@ -790,15 +790,24 @@
       "demo": false,
       "experienceLevel": "none",
       "minRank": 5,
-      "compensationStatus": "paid",
-      "published": "2026-11-13",
+      "compensationStatus": "stated",
+      "published": "2026-12-13",
       "certificates": [
         "Удостоверение по профессии не старше 5 лет",
         "Удостоверение стропальщика 5-го разряда",
         "Действующее удостоверение по ГНВП"
       ],
       "experience": "Опыт не требуется.",
-      "salary": null
+      "salary": {
+        "min": 75000,
+        "max": null,
+        "currency": "RUB",
+        "period": "rotation",
+        "days": 14,
+        "tax": "gross",
+        "sourceUrl": "https://energybase.ru/vacancy/1157089",
+        "verifiedAt": "2026-12-16"
+      }
     },
     {
       "country": "Россия",
