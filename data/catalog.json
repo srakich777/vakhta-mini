@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "origin": "Трекер «Вахта»",
-  "snapshotDate": "2026-12-16",
+  "snapshotDate": "2026-12-17",
   "items": [
     {
       "country": "Россия",
@@ -2253,20 +2253,23 @@
       "country": "Россия",
       "region": "Регион не указан",
       "location": "Конкретный объект не указан",
-      "description": "Компания публикует контакт для уточнения возможности производственной практики или стажировки: tofs-career@tofsgroup.ru. Это канал обращения, не подтверждённое открытое место. Набор на лето 2027, оплата, направление и состав бригады не подтверждены. Старый конкурс с дедлайном 31.12.2025 не является действующим набором.",
+      "description": "Контакт для студентов: tofs-career@tofsgroup.ru. Отдельно открыт конкурс молодых специалистов: регистрация до 31.01.2027, отбор до 15.02.2027, финал весной. В конкурс включено инженерное сопровождение бурения. Место учебной практики, её сроки, оплата и работа в буровой бригаде не подтверждены.",
       "status": "unconfirmed",
-      "statusEvidence": "Официальный контакт для студентов; наличие открытого набора, назначение в бригаду и оплата не подтверждены.",
+      "statusEvidence": "Официальный контакт для студентов; наличие места учебной практики и работа студента в составе буровой бригады не подтверждены.",
       "requirements": [
-        "Требования уточняйте у работодателя."
+        "Контакт для студентов: открытое место практики, её сроки и оплата не подтверждены.",
+        "Для конкурса: выпускники 2025–2026 годов и студенты выпускного курса, завершающие обучение в 2027 году.",
+        "Техническое или нефтегазовое высшее либо среднее специальное образование; хорошая успеваемость.",
+        "Опыт работы не обязателен; готовность к вахтовой работе."
       ],
       "sourceUrl": "https://tofscareer.ru/",
       "applyUrl": "https://tofscareer.ru/",
       "sourceName": "Официальный портал «Карьера в ТОФС»",
-      "checked": "2026-12-06",
-      "format": "",
+      "checked": "2026-12-17",
+      "format": "Конкурс на работу: регистрация до 31.01.2027; тестирование и видеоинтервью до 15.02.2027; финал март–апрель 2027. Для победителей предусмотрена обучающая вахта с наставником.",
       "demo": false,
-      "experienceLevel": "unknown",
-      "experience": "",
+      "experienceLevel": "none",
+      "experience": "Для конкурса опыт не обязателен.",
       "minRank": null,
       "compensationStatus": "unknown",
       "published": "",
@@ -2580,6 +2583,84 @@
       "published": "2026-12-09",
       "certificates": [],
       "salary": null
+    },
+    {
+      "id": "tracker-tszn-rf-298893",
+      "title": "Второй помощник бурильщика ЭиРБС — бригада ЗБС",
+      "company": "АО «СНПХ»",
+      "country": "Россия",
+      "region": "ХМАО и ЯНАО",
+      "location": "Конкретный объект не указан",
+      "description": "Работа в составе бригады забуривания боковых стволов; период зарплаты и налоги не указаны.",
+      "status": "vacancy",
+      "statusEvidence": "Обычная вакансия второго помощника бурильщика ЭиРБС в бригаде ЗБС. Зачёт учебной практики не подтверждён.",
+      "requirements": [
+        "Среднее профессиональное образование.",
+        "От 1 года.",
+        "Отклик через страницу «Работы России» или обращение в отдел кадров; полный перечень документов не указан.",
+        "Приём на студенческую практику не указан."
+      ],
+      "sourceUrl": "https://xn----8sbnjg0adinpefc8b1e6c.xn--p1ai/vacancies/298893-pomoschnik-burilschika-ekspluatatsionnogo-i-razvedochnogo/",
+      "applyUrl": "https://xn----8sbnjg0adinpefc8b1e6c.xn--p1ai/vacancies/298893-pomoschnik-burilschika-ekspluatatsionnogo-i-razvedochnogo/",
+      "sourceName": "Центры занятости РФ · данные «Работы России»",
+      "checked": "2026-12-17",
+      "format": "Вахтовый метод 30/30, объекты ХМАО и ЯНАО; указана временная работа.",
+      "demo": false,
+      "experienceLevel": "required",
+      "experience": "От 1 года.",
+      "minRank": null,
+      "compensationStatus": "stated",
+      "published": "2026-12-03",
+      "certificates": [],
+      "salary": {
+        "min": 249000,
+        "max": 330000,
+        "currency": "RUB",
+        "period": "unknown",
+        "days": null,
+        "tax": "unknown",
+        "sourceUrl": "https://xn----8sbnjg0adinpefc8b1e6c.xn--p1ai/vacancies/298893-pomoschnik-burilschika-ekspluatatsionnogo-i-razvedochnogo/",
+        "verifiedAt": "2026-12-17"
+      }
+    },
+    {
+      "id": "tracker-tszn-rf-271690",
+      "title": "Помощник бурильщика КРС — смежное направление",
+      "company": "АО «СНПХ»",
+      "country": "Россия",
+      "region": "ХМАО — Югра",
+      "location": "Нижневартовск",
+      "description": "Смежная работа в составе бригады текущего и капитального ремонта скважин; конкретное месторождение не указано. Период зарплаты и налоги не указаны.",
+      "status": "adjacent",
+      "statusEvidence": "Смежная обычная вакансия в бригаде капитального и текущего ремонта скважин; учебная практика не подтверждена.",
+      "requirements": [
+        "Общее образование.",
+        "Не требуется.",
+        "В объявлении указан военный билет; связь с отделом кадров или отклик через «Работу России».",
+        "Приём на практику не указан."
+      ],
+      "sourceUrl": "https://xn----8sbnjg0adinpefc8b1e6c.xn--p1ai/vacancies/271690-pomoschnik-burilschika-kapitalnogo-remonta-skvazhin/",
+      "applyUrl": "https://xn----8sbnjg0adinpefc8b1e6c.xn--p1ai/vacancies/271690-pomoschnik-burilschika-kapitalnogo-remonta-skvazhin/",
+      "sourceName": "Центры занятости РФ · данные «Работы России»",
+      "checked": "2026-12-17",
+      "format": "Вахтовый метод, временная работа; длительность вахты не указана.",
+      "demo": false,
+      "experienceLevel": "none",
+      "experience": "Не требуется.",
+      "minRank": null,
+      "compensationStatus": "stated",
+      "published": "2026-12-03",
+      "certificates": [],
+      "salary": {
+        "min": 230000,
+        "max": 290000,
+        "currency": "RUB",
+        "period": "unknown",
+        "days": null,
+        "tax": "unknown",
+        "sourceUrl": "https://xn----8sbnjg0adinpefc8b1e6c.xn--p1ai/vacancies/271690-pomoschnik-burilschika-kapitalnogo-remonta-skvazhin/",
+        "verifiedAt": "2026-12-17"
+      }
     }
   ]
 }
