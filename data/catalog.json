@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "origin": "Трекер «Вахта»",
-  "snapshotDate": "2026-12-19",
+  "snapshotDate": "2026-12-20",
   "items": [
     {
       "country": "Россия",
@@ -2755,6 +2755,45 @@
       "published": "",
       "certificates": [],
       "salary": null
+    },
+    {
+      "id": "tracker-bakerhughes-r168904",
+      "title": "Оплачиваемая стажировка полевого инженера — бурение и обслуживание скважин",
+      "company": "Baker Hughes",
+      "country": "США",
+      "region": "Вайоминг и Нью-Мексико",
+      "location": "Рок-Спрингс и Артезия",
+      "description": "Смежная полевая стажировка с наставничеством: помощь инженерам в операциях, среди которых бурение, испытание скважин или обслуживание оборудования. Конкретное направление и работа в буровой бригаде не гарантированы.",
+      "status": "unconfirmed",
+      "statusEvidence": "Студенческая полевая стажировка включает возможную помощь в бурении; работа в составе буровой бригады не подтверждена.",
+      "requirements": [
+        "Необходимо учиться на бакалавриате или в магистратуре по инженерному, технологическому, механическому или другому STEM-направлению, GPA не ниже 2,75/4.",
+        "Свободный устный и письменный английский; буквенный уровень не указан.",
+        "Необходимо право работать в США сейчас и на протяжении трудоустройства без визового спонсорства Baker Hughes сейчас и в будущем.",
+        "Отклик через официальный карьерный портал; состав документов и обязательность резюме не указаны."
+      ],
+      "sourceUrl": "https://bakerhughes.wd5.myworkdayjobs.com/BakerHughes/job/US-WY-ROCK-SPRINGS-240-INDUSTRIAL-DRIVE/Intern-Co-op---Field-Engineer---Spring-2027-Opportunities_R168904",
+      "applyUrl": "https://bakerhughes.wd5.myworkdayjobs.com/BakerHughes/job/US-WY-ROCK-SPRINGS-240-INDUSTRIAL-DRIVE/Intern-Co-op---Field-Engineer---Spring-2027-Opportunities_R168904",
+      "sourceName": "Baker Hughes · официальный карьерный портал",
+      "checked": "2026-12-20",
+      "format": "Полная занятость, начало в январе 2027 года, длительность 24 недели; Рок-Спрингс, Вайоминг или Артезия, Нью-Мексико; готовность к переезду.",
+      "demo": false,
+      "experienceLevel": "entry",
+      "experience": "",
+      "minRank": null,
+      "compensationStatus": "stated",
+      "published": "2026-12-11",
+      "certificates": [],
+      "salary": {
+        "min": 22,
+        "max": 44,
+        "currency": "USD",
+        "period": "hour",
+        "days": null,
+        "tax": "unknown",
+        "sourceUrl": "https://bakerhughes.wd5.myworkdayjobs.com/BakerHughes/job/US-WY-ROCK-SPRINGS-240-INDUSTRIAL-DRIVE/Intern-Co-op---Field-Engineer---Spring-2027-Opportunities_R168904",
+        "verifiedAt": "2026-12-20"
+      }
     }
   ]
 }
