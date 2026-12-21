@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "origin": "Трекер «Вахта»",
-  "snapshotDate": "2026-12-20",
+  "snapshotDate": "2026-12-21",
   "items": [
     {
       "country": "Россия",
@@ -2794,6 +2794,70 @@
         "sourceUrl": "https://bakerhughes.wd5.myworkdayjobs.com/BakerHughes/job/US-WY-ROCK-SPRINGS-240-INDUSTRIAL-DRIVE/Intern-Co-op---Field-Engineer---Spring-2027-Opportunities_R168904",
         "verifiedAt": "2026-12-20"
       }
+    },
+    {
+      "id": "tracker-internships-1176560439",
+      "title": "Стажировка по внедрению буровых технологий и автоматизации",
+      "company": "Nabors Industries",
+      "country": "США",
+      "region": "Техас",
+      "location": "Хьюстон",
+      "description": "Развёртывание буровых технологий, автоматизации и систем управления; участие в испытаниях и анализе данных. Работа именно в составе буровой бригады не подтверждена; оплата не указана.",
+      "status": "unconfirmed",
+      "statusEvidence": "Студенческая стажировка по буровым технологиям; работа в составе буровой бригады не подтверждена.",
+      "requirements": [
+        "Обучение на бакалавриате или в магистратуре аккредитованного вуза по нефтяной инженерии, машиностроению, электротехнике, программированию или смежным техническим направлениям.",
+        "Необходимо обучаться в аккредитованном вузе на бакалавриате или в магистратуре; дата выпуска должна соответствовать условиям программы, точный диапазон не назван.",
+        "Проекты и опыт по автоматизации, анализу данных или бурению желательны, но не обязательны.",
+        "Навыки профессионального общения; конкретный уровень английского не указан.",
+        "Требуется соответствовать применимым требованиям к праву на работу; спонсорство не уточняется.",
+        "Отклик через страницу объявления; перечень документов и обязательность резюме не указаны."
+      ],
+      "sourceUrl": "https://www.internships.com/posting/intern-forward-deployed-engineering-nabors-industries-1176560439",
+      "applyUrl": "https://www.internships.com/posting/intern-forward-deployed-engineering-nabors-industries-1176560439",
+      "sourceName": "Internships.com · Nabors Industries",
+      "checked": "2026-12-21",
+      "format": "Полная занятость, 40 часов в неделю около 10,5 недели; офис, лаборатория и возможные выезды на буровые.",
+      "demo": false,
+      "experienceLevel": "entry",
+      "experience": "Проекты и опыт по автоматизации, анализу данных или бурению желательны, но не обязательны.",
+      "minRank": null,
+      "compensationStatus": "unknown",
+      "published": "2026-12-04",
+      "certificates": [],
+      "salary": null
+    },
+    {
+      "id": "tracker-precisiondrilling-1459657200",
+      "title": "Помощник буровой бригады Floorman и другие позиции на буровой",
+      "company": "Grey Wolf International · Precision Drilling",
+      "country": "Кувейт",
+      "region": "Регион не указан",
+      "location": "Конкретный объект не указан",
+      "description": "Единое объявление включает Floorman, Roustabout, Derrickman и другие должности. Требуется опыт по выбранной роли; зарплата не указана.",
+      "status": "vacancy",
+      "statusEvidence": "Объявление содержит вакансию Floorman в составе буровой бригады, а также другие роли; зачёт учебной практики не подтверждён.",
+      "requirements": [
+        "Приём студентов на практику и зачёт практики не указаны.",
+        "Требуется подтверждённый опыт бурения по выбранной должности.",
+        "Требуется право на работу в Кувейте.",
+        "Отклик через карьерный портал; нужны обязательные сертификаты и медицинский допуск, их перечень не указан."
+      ],
+      "sourceUrl": "https://jobs.precisiondrilling.com/job/Junior-Drilling-Rig-Roles-Kuwait/1459657200/",
+      "applyUrl": "https://jobs.precisiondrilling.com/job/Junior-Drilling-Rig-Roles-Kuwait/1459657200/",
+      "sourceName": "Precision Drilling · карьерный портал",
+      "checked": "2026-12-21",
+      "format": "Работа на буровой установке, вахта 56/28 в Кувейте; конкретный объект и регион не указаны.",
+      "demo": false,
+      "experienceLevel": "required",
+      "experience": "Требуется подтверждённый опыт бурения по выбранной должности.",
+      "minRank": null,
+      "compensationStatus": "unknown",
+      "published": "2026-12-18",
+      "certificates": [
+        "Обязательные сертификаты и медицинский допуск; перечень не указан"
+      ],
+      "salary": null
     }
   ]
 }
