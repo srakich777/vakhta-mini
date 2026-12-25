@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "origin": "Трекер «Вахта»",
-  "snapshotDate": "2026-12-24",
+  "snapshotDate": "2026-12-25",
   "items": [
     {
       "country": "Россия",
@@ -2665,7 +2665,7 @@
       "country": "Россия",
       "region": "ХМАО — Югра",
       "location": "Конкретный объект не указан",
-      "description": "Смежная вакансия по капитальному ремонту скважин. Конкретная сумма заработной платы в объявлении не указана; в тексте указано, что зарплата рассчитывается за 30 дней вахты после вычета налога.",
+      "description": "Смежная вакансия по капитальному ремонту скважин. Оплата 130 482–198 512 ₽ на руки за 30 дней вахты.",
       "status": "adjacent",
       "statusEvidence": "Обычная вакансия в бригаде капитального ремонта скважин; зачёт учебной практики не подтверждён.",
       "requirements": [
@@ -2676,20 +2676,29 @@
       "sourceUrl": "https://dreamjob.ru/employers/136571/vakansii/125821403",
       "applyUrl": "https://dreamjob.ru/employers/136571/vakansii/125821403",
       "sourceName": "Dream Job",
-      "checked": "2026-12-18",
+      "checked": "2026-12-25",
       "format": "Вахта 30/30, объекты ХМАО; проживание на кустовых площадках.",
       "demo": false,
       "experienceLevel": "none",
       "experience": "Рассматривают кандидатов без опыта; в требованиях также упомянут стаж от 1 года.",
       "minRank": 5,
-      "compensationStatus": "paid",
-      "published": "2026-11-02",
+      "compensationStatus": "stated",
+      "published": "2026-11-30",
       "certificates": [
         "Удостоверение помощника бурильщика КРС 5-го разряда",
         "Удостоверение стропальщика 4-го разряда",
         "Контроль и управление скважиной при ГНВП"
       ],
-      "salary": null
+      "salary": {
+        "min": 130482,
+        "max": 198512,
+        "currency": "RUB",
+        "period": "rotation",
+        "days": 30,
+        "tax": "net",
+        "sourceUrl": "https://dreamjob.ru/employers/136571/vakansii/125821403",
+        "verifiedAt": "2026-12-25"
+      }
     },
     {
       "id": "tracker-dice-89c5008e-eb84-4fc6-b08d-c81f07be8daf",
