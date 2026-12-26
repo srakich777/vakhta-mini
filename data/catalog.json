@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "origin": "Трекер «Вахта»",
-  "snapshotDate": "2026-12-25",
+  "snapshotDate": "2026-12-26",
   "items": [
     {
       "country": "Россия",
@@ -1411,14 +1411,14 @@
       "sourceUrl": "https://www.rigzone.com/oil/jobs/postings/1291661_urgent_deepwater_roustabouts_and_roughnecks_needed",
       "applyUrl": "https://www.rigzone.com/oil/jobs/postings/1291661_urgent_deepwater_roustabouts_and_roughnecks_needed",
       "sourceName": "Rigzone",
-      "checked": "2026-11-28",
+      "checked": "2026-12-26",
       "format": "Глубоководное буровое судно, Мексиканский залив США или международные воды; выезд на 28 дней как можно скорее.",
       "demo": false,
       "experienceLevel": "required",
       "experience": "Требуют подтверждение предыдущей работы.",
       "minRank": null,
       "compensationStatus": "negotiated",
-      "published": "2026-11-04",
+      "published": "2026-12-16",
       "certificates": [
         "Сертификаты морской безопасности (перечень уточнить)"
       ],
