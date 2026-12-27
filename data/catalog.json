@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "origin": "Трекер «Вахта»",
-  "snapshotDate": "2026-12-26",
+  "snapshotDate": "2026-12-27",
   "items": [
     {
       "country": "Россия",
@@ -732,9 +732,9 @@
     },
     {
       "country": "Россия",
-      "checked": "2026-12-16",
+      "checked": "2026-12-27",
       "sourceName": "Energybase · РН-Бурение",
-      "format": "Вахта 14/14, пункты сбора Нефтекамск и Кандры",
+      "format": "Вахта 14/14, 11 часов; пункты сбора — Нефтекамск и Кандры. Регион месторождения не указан.",
       "id": "tracker-778e5a3f0ae58305",
       "title": "Помощник бурильщика ЭиРБС, 5-й разряд",
       "company": "РН-Бурение",
@@ -764,14 +764,14 @@
       ],
       "experience": "Опыт не требуется.",
       "salary": {
-        "min": 75000,
+        "min": 77740,
         "max": null,
         "currency": "RUB",
         "period": "rotation",
         "days": 14,
         "tax": "gross",
         "sourceUrl": "https://energybase.ru/vacancy/1157089",
-        "verifiedAt": "2026-12-16"
+        "verifiedAt": "2026-12-27"
       }
     },
     {
