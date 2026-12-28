@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "origin": "Трекер «Вахта»",
-  "snapshotDate": "2026-12-27",
+  "snapshotDate": "2026-12-28",
   "items": [
     {
       "country": "Россия",
@@ -2330,7 +2330,7 @@
       "sourceUrl": "https://www.spkbur.ru/vakansii/",
       "applyUrl": "https://www.spkbur.ru/vakansii/",
       "sourceName": "Официальный сайт СПК",
-      "checked": "2026-12-08",
+      "checked": "2026-12-28",
       "format": "Вахта 15/15 на буровой Абинского месторождения. Оплачивается проезд от места жительства, предоставляется проживание.",
       "demo": false,
       "experienceLevel": "required",
@@ -2343,11 +2343,11 @@
         "min": 85000,
         "max": null,
         "currency": "RUB",
-        "period": "day",
-        "days": 15,
+        "period": "unknown",
+        "days": null,
         "tax": "unknown",
         "sourceUrl": "https://www.spkbur.ru/vakansii/",
-        "verifiedAt": "2026-12-08"
+        "verifiedAt": "2026-12-28"
       }
     },
     {
