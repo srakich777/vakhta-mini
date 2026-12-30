@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "origin": "Трекер «Вахта»",
-  "snapshotDate": "2026-12-28",
+  "snapshotDate": "2026-12-30",
   "items": [
     {
       "country": "Россия",
@@ -2768,38 +2768,6 @@
         "sourceUrl": "https://bakerhughes.wd5.myworkdayjobs.com/BakerHughes/job/US-WY-ROCK-SPRINGS-240-INDUSTRIAL-DRIVE/Intern-Co-op---Field-Engineer---Spring-2027-Opportunities_R168904",
         "verifiedAt": "2026-12-20"
       }
-    },
-    {
-      "id": "tracker-internships-1176560439",
-      "title": "Стажировка по внедрению буровых технологий и автоматизации",
-      "company": "Nabors Industries",
-      "country": "США",
-      "region": "Техас",
-      "location": "Хьюстон",
-      "description": "Развёртывание буровых технологий, автоматизации и систем управления; участие в испытаниях и анализе данных. Работа именно в составе буровой бригады не подтверждена; оплата не указана.",
-      "status": "unconfirmed",
-      "statusEvidence": "Студенческая стажировка по буровым технологиям; работа в составе буровой бригады не подтверждена.",
-      "requirements": [
-        "Обучение на бакалавриате или в магистратуре аккредитованного вуза по нефтяной инженерии, машиностроению, электротехнике, программированию или смежным техническим направлениям.",
-        "Необходимо обучаться в аккредитованном вузе на бакалавриате или в магистратуре; дата выпуска должна соответствовать условиям программы, точный диапазон не назван.",
-        "Проекты и опыт по автоматизации, анализу данных или бурению желательны, но не обязательны.",
-        "Навыки профессионального общения; конкретный уровень английского не указан.",
-        "Требуется соответствовать применимым требованиям к праву на работу; спонсорство не уточняется.",
-        "Отклик через страницу объявления; перечень документов и обязательность резюме не указаны."
-      ],
-      "sourceUrl": "https://www.internships.com/posting/intern-forward-deployed-engineering-nabors-industries-1176560439",
-      "applyUrl": "https://www.internships.com/posting/intern-forward-deployed-engineering-nabors-industries-1176560439",
-      "sourceName": "Internships.com · Nabors Industries",
-      "checked": "2026-12-21",
-      "format": "Полная занятость, 40 часов в неделю около 10,5 недели; офис, лаборатория и возможные выезды на буровые.",
-      "demo": false,
-      "experienceLevel": "entry",
-      "experience": "Проекты и опыт по автоматизации, анализу данных или бурению желательны, но не обязательны.",
-      "minRank": null,
-      "compensationStatus": "unknown",
-      "published": "2026-12-04",
-      "certificates": [],
-      "salary": null
     },
     {
       "id": "tracker-precisiondrilling-1459657200",
